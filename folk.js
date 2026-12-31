@@ -1,0 +1,69 @@
+// Folkene i Dalen styrer seg selv. Ingen DOM.
+// Hver har fem behov som vokser i sitt eget tempo. Når noen er ledige, velger de det som gir mest nytte
+// for behovet, minus veien dit. Møtes to som vil prate, forteller de rykter, og ryktene endrer seg for hvert ledd.
+const BEHOV=['arb','prat','mat','ro','moro'];
+// [navn, hvor fort behovene vokser: arbeid, prat, mat, ro, moro]
+const VANER={0:['Borghild',9,5,5,4,2],1:['Steinar',10,3,5,5,2],2:['Dunkel',6,4,4,7,2],3:['Rakel',3,6,5,3,9],4:['Pia',6,7,6,3,5],5:['Helmer',5,5,4,2,10],6:['Tine',3,7,4,3,10],7:['Abonnent 254',2,8,7,5,7],9:['Randi',7,9,6,3,4],10:['Gunnar',5,4,9,8,2],12:['Frida',7,3,5,9,3],13:['Kalle',10,8,3,3,4],14:['Klister',9,4,4,6,2],15:['Krøll',5,7,6,3,8]};
+const RYKTE=[['Steinar','Borghild','Gunnar','Kommunen','Banken','Skjæra','Dunkel','Tine','En ekspert'],['mistet','fant','solgte','arvet','pusset','sang for','gjemte','ble jaget av','tok bilde av'],['en skrue','en brunost','et piano','elleve hatter','en litt sint gulrot','hele gruva','tre lefser','et badekar','en levende trapp'],['på brygga','bak låven','midt på natta','to ganger','i pysjamas','før frokost','på kommunens regning','helt uten grunn']];
+// Det du faktisk har gjort, blir sanne rykter. I starten.
+const HENDT={pumpe:['Pumpa','overlevde','ekspertene','igjen'],video:['*','filmet','en vogn','opp ned'],sak:['*','avslørte','en løgner','før frokost'],tur:['*','ble luftet av','tre hunder','ved havet'],dans:['*','danset med','høyttaleren','en hel sang'],lop:['*','hoppet over','lava','med vilje'],flukt:['*','lånte','et muldyr','litt for lenge'],bygg:['*','bygde','noe pent','helt uten kommunen'],hogst:['*','høstet','en litt sint gulrot','i hagen'],radio:['*','trøstet','en innringer','på direkten'],fisk:['*','dro opp','noe vått','av tjernet'],kafe:['*','serverte','nesten riktig','på Kafé Kaos'],skatt:['*','gravde opp','en skatt','midt i veien']};
+const SVARPRAT=['Det sier du ikke!','Jeg visste det.','Med de skoene?','Stakkars brunost.','Det må jeg fortelle videre.','Har noen ringt kommunen?','Typisk.','Er det derfor det lukter sånn?'];
+const SMAA=['Fint vær. For en gruve.','Jeg har mistet tråden. Og hatten.','Skal vi se på et hull?','Du går alltid på veien, du.','Kaffen min er kald. Som planlagt.','Jeg teller steiner. Det er mange.'];
+// Egne replikker, etter hvem de er eller hva de liker best
+const EGNE={n0:['Naboen skylder 98 000 knapper på huset. Hun smiler ikke.','Bare ett bed til før leggetid.'],n1:['Tre unser til, så går vi i null.','FORTELLEREN sier at alt står på spill. Det er tirsdag.'],n2:['Noen spiste kaka. Noen lyver.','Velkommen tilbake til Mørke tider.'],n3:['Jeg stjal ikke vogna. Jeg lånte den fort.','Jeg stoppet på rødt under biljakten.'],n4:['Muldyret mitt bor i badekaret.','Jeg flyttet sofaen elleve ganger i dag.'],n5:['Gulvet er lava.','Jeg falt 212 ganger. Ny rekord.'],n6:['En gang til. Noen blunket.','Dansen er enkel. Det er bare 46 bevegelser.'],n7:['Først!','Har du lagt ut noe nytt? Jeg har ventet i ti år.'],n9:['Du er på lufta! Nei, vent. Nå er du på lufta.','Hvordan har du det? Altså på ordentlig?'],n12:['Den var så stor. Nei, større. Nei, enda større.','Fisken har hørt om deg.'],n13:['Kaffen er fersk. Den er fra i år.','Noen bestilte en gulrot med is.'],n14:['Du står på en utstilling.','Dette er ekte. Nesten alt er ekte.'],n15:['X markerer stedet. Hvilket sted, det er en annen sak.','Jeg har tegnet dalen opp ned igjen.'],
+ dans:['Vi tar dansen én gang til. Du blunket.','Jeg øver bare. I fire timer.'],lop:['Ikke rør bakken. Den er lava.','Jeg klarte brett 40. Nesten.'],krim:['Skredderen har ikke alibi.','Hør episoden om brunosten. Uhyggelig.'],gull:['Det er gull her. Jeg kjenner det i skjegget.','Neste salto blir lett. Sa jeg sist også.'],dyr:['Jeg har klappet alle. To ganger.','Kan vi ta med den hjem? Og den?'],kveld:['Bare ett rolig oppdrag. Med muldyr.','Fem stjerner. På hotellet, altså.']};
+const smaa=(a,r)=>{const l=[...(EGNE[a.id]||[]),...(EGNE[a.liker]||[])];return l.length&&r()<.65?velg(l,r):velg(SMAA,r)};
+const SURT=['Du skylder meg en lefse.','Å. Det er deg.','Jeg ser på en stein akkurat nå.','Vi snakkes. Ikke nå.'],GODT=['Der er du jo! Beste i dalen.','Jeg sparte en lefse til deg.','Skal vi grave et felles hull?'];
+const GJOR={jobb:'er på jobb',kaffe:'tar kaffe på torget',dans:'er på dansegulvet',lop:'ser på lavaen',brygge:'fisker etter hatten sin',krim:'etterforsker en kake',gull:'graver etter gull',dyr:'klapper høner',kveld:'planlegger en kveldsjobb',baal:'sitter ved bålet',lek:'er på lekeplassen',hjem:'tar en lur',besok:'er på besøk',fiske:'fisker i tjernet',kafe:'sitter på kafeen',tur:'går en tur',blomst:'plukker blomster',vasse:'vasser i havet',bad:'sitter i badestampen',benk:'sitter på en benk',deg:'leter etter deg'};
+const DEKKER={jobb:'arb',kaffe:'mat',dans:'moro',lop:'moro',brygge:'ro',krim:'moro',gull:'moro',dyr:'moro',kveld:'moro',baal:'prat',lek:'moro',hjem:'ro',besok:'prat',fiske:'ro',kafe:'mat',tur:'ro',blomst:'moro',vasse:'moro',bad:'ro',benk:'ro',deg:'prat'};
+const forst=l=>l[0].toUpperCase()+l.slice(1),velg=(l,r)=>l[Math.floor(r()*l.length)];
+const ryktTekst=(q,meg)=>q.d.map(x=>x==='*'?meg:x).join(' ')+'.';
+// Ett ledd til: én del byttes ut. Hvem, hva eller hvor blir feil, akkurat som i virkeligheten.
+function forvreng(q,r=Math.random){const d=[...q.d],i=Math.floor(r()*4);let n;do n=velg(RYKTE[i],r);while(n===d[i]);d[i]=n;return{d,ledd:q.ledd+1,nr:q.nr}}
+const relN=(d,a,b)=>[a,b].sort().join('-');
+const forhold=(d,a,b)=>d.rel[relN(d,a,b)]||0;
+function lagFolk(d,r=Math.random){return{t:0,nr:1,sett:{...d.tell},ag:Object.keys(VANER).map(i=>nyFolk('n'+i,VANER[i][0],+i,VANER[i].slice(1),dorTil(+i),r)).concat(d.fam.map((q,i)=>nyFam(d,i,r)))}}
+function nyFolk(id,navn,hus,fart,[x,y],r){return{id,navn,hus,fart,b:Object.fromEntries(BEHOV.map(k=>[k,r()*.8])),x,y,vei:[],g:'jobb',gjor:0,inne:false,gang:0,f:false,gaar:false,prat:null,pause:3+r()*9,si:null,rykte:null,hos:null}}
+const nyFam=(d,i,r)=>({...nyFolk('f'+i,d.fam[i].n||'Uten navn',4,[2,6,5,3,7+i%3],[TORG[0]-60+i*24,TORG[1]+30],r),liker:LIKER[d.fam[i].v][1]});
+const LIKESTED={krim:[800,752],gull:[180,452],dyr:[310,1132],kveld:[190,1132]},FASTE={fiske:[1510,770],kafe:[1525,1042],vasse:[345,1396],bad:[1690,492],benk:[566,714]};
+// Ute i regnet frister kafeen og senga mer enn dansegulvet. Døgnet gir hver tid sin vane.
+const UTE={dans:1,lop:1,brygge:1,tur:1,blomst:1,vasse:1,baal:1,lek:1,benk:1,kaffe:1};
+const vane=(s,g)=>{const q=s.fase??.3;if(g==='blomst'&&s.as==='vinter')return -1;return((s.regn||0)>.3?UTE[g]?-.22:g==='kafe'||g==='hjem'?.16:0:0)+(q<.2?g==='jobb'?.2:g==='kaffe'?.1:0:q<.42?g==='kafe'||g==='kaffe'?.12:0:q<.66?DEKKER[g]==='moro'||g==='tur'?.12:0:0)};
+function passFam(s,d,r=Math.random){s.ag=s.ag.filter(a=>a.id[0]!=='f'||d.fam[+a.id[1]]);d.fam.forEach((q,i)=>{const a=s.ag.find(a=>a.id==='f'+i);if(a){a.navn=q.n||'Uten navn';a.liker=LIKER[q.v][1]}else s.ag.push(nyFam(d,i,r))})}
+const hjemme=a=>{const [x,y,w]=STEDER[a.hus];return a.id[0]==='f'?[x+20+ +a.id[1]*13,y+30]:[x-w/2-20,y+14]};
+function maalet(s,a,g,r){const q=(x,y,v)=>[x+(r()-.5)*v,y+(r()-.5)*16];if(g==='tur')return PKT[Math.floor(r()*PKT.length)];if(g==='blomst'){for(let i=0;i<30;i++){const p=velg(PKT,r),v=r()*6.3,x=p[0]+Math.cos(v)*52,y=p[1]+Math.sin(v)*42;if(Math.hypot(x-a.x,y-a.y)<420&&y>570&&x>40&&x<KW-40&&!sperret(x,y)&&tilLinje(x,y,BEKK)>36&&!paaVei(x,y,24)&&![.25,.5,.75].some(k=>sperret(p[0]+(x-p[0])*k,p[1]+(y-p[1])*k)))return[x,y]}return PKT[naerPkt(a.x,a.y)]}
+ if(g==='jobb')return hjemme(a);if(g==='hjem')return dorTil(a.hus);if(g==='baal'){const v=r()*3.1;return[650+Math.cos(v)*40,1390+Math.sin(v)*10]}if(g==='lek')return q(600,1276,70);if(LIKESTED[g])return q(...LIKESTED[g],80);if(FASTE[g])return q(...FASTE[g],g==='kafe'?120:44);if(g==='kaffe'&&s.kiosk&&r()<.6)return[430+r()*46-23,922];if(g==='kaffe'){const v=.2+r()*2.7;return[TORG[0]-52+Math.cos(v)*62,TORG[1]-12+Math.sin(v)*34]}
+ if(g==='dans')return q(750,946,110);if(g==='lop')return q(230,1328,140);if(g==='brygge')return q(500,1388,36);return a.hos?[a.hos.x+(a.x<a.hos.x?-30:30),a.hos.y+4]:[a.x,a.y]}
+function nytte(s,d,a,g,hos,natt){const k=DEKKER[g],u=a.b[k]*(g==='besok'?.8+forhold(d,a.id,hos.id)*.06:g==='hjem'?.7+natt*1.6:g==='brygge'?.95-natt:g==='baal'?.35+natt*1.5:g==='tur'||g==='blomst'?.8-natt*.4:g==='vasse'?.75-natt:1-natt*.45);const [x,y]=g==='besok'?[hos.x,hos.y]:g==='jobb'||g==='hjem'?dorTil(a.hus):g==='kaffe'?TORG:g==='dans'?[750,942]:g==='lop'?[230,1322]:g==='baal'?[650,1390]:g==='lek'?[600,1262]:LIKESTED[g]?LIKESTED[g]:FASTE[g]?FASTE[g]:g==='tur'||g==='blomst'?[a.x,a.y]:[500,1388];return u+vane(s,g)+(a.liker===g?.4*a.b[k]*(1-natt):0)-Math.hypot(x-a.x,y-a.y)*.00022}
+function velgGjoremaal(s,d,a,natt,r){let b=null,m=-9;const pr=(g,h)=>{const v=nytte(s,d,a,g,h,natt)+r()*.12-(g===a.g?.25:0);if(v>m){m=v;b=[g,h]}};
+ for(const g of ['jobb','kaffe','dans','lop','brygge','hjem','fiske','kafe','tur','blomst','vasse'])pr(g);for(const g of ['baal','lek','bad','benk'])if(d.bygg[g])pr(g);if(LIKESTED[a.liker])pr(a.liker);for(const h of s.ag)if(h!==a&&!h.inne&&!h.borte&&!h.gaar)pr('besok',h);
+ a.g=b[0];a.hos=b[1]||null;a.inne=false;a.gjor=6+r()*12;a.vei=finnVei(a.x,a.y,...maalet(s,a,a.g,r));if(a.g==='tur'){a.gjor=3;for(let i=0;i<2;i++){const e=a.vei[a.vei.length-1]||[a.x,a.y];a.vei.push(...finnVei(...e,...maalet(s,a,'tur',r)))}}}
+function gaaVei(a,fart,dt){let r=fart*dt;const x0=a.x,y0=a.y;while(r>0&&a.vei.length){const [x,y]=a.vei[0],h=Math.hypot(x-a.x,y-a.y);if(h<=r){a.x=x;a.y=y;r-=h;a.vei.shift()}else{a.x+=(x-a.x)/h*r;a.y+=(y-a.y)/h*r;r=0}}const s=Math.hypot(a.x-x0,a.y-y0);a.gaar=s>.01;if(Math.abs(a.x-x0)>.15)a.f=a.x<x0;a.gang+=s*.15}
+const lyd=(a,t)=>a.id==='n10'?'Iiiih. ('+(t.length>30?['Det var mye.','Veldig sterke meninger.','Mest om gulrøtter.','Sa han virkelig det?'][t.length%4]:t.replace(/[.!?]$/,''))+')':t;
+const si=(a,t,n=2.6)=>a.si={t:lyd(a,t),n};
+function startPrat(s,d,a,b,r){const f=forhold(d,a.id,b.id),[x,y]=(a.rykte?.nr||0)>=(b.rykte?.nr||0)?[a,b]:[b,a],meg=s.meg||'Graveren',l=[];
+ let dr=r()<.6?1:-1;const v=r(),egne=f>=-3&&r()<.5?parPrat(s,a,b,s.natt||0,r):null;
+ if(egne){l.push(...egne);dr=1}else if(f<-3){l.push([x,velg(SURT,r)],[y,velg(SURT,r)]);if(r()<.35){l.push([x,'Dette er dumt. Unnskyld.'],[y,'Jeg også. Kaffe?']);dr=4;husk(x,`${y.navn} og jeg ble venner igjen.`);husk(y,`${x.navn} sa unnskyld. Det var stort.`)}else dr=0}
+ else if(x.rykte&&v<.45){l.push([x,(x.rykte.ledd?'Har du hørt det? ':'')+ryktTekst(x.rykte,meg)],[y,velg(SVARPRAT,r)]);if(r()<.5)l.push([x,'Jeg så det selv. Nesten.'])}
+ else if(v<.85){const [q,e]=temaPrat(s,d,x,y,f,r);l.push(...q);dr=e}
+ else l.push([x,smaa(x,r)],[y,smaa(y,r)],[x,velg(f>4?GODT:SVARPRAT,r)]);
+ if(x.rykte&&f>=-3&&(y.rykte?.nr||0)<=x.rykte.nr)y.rykte=r()<.75?forvreng(x.rykte,r):{...x.rykte,ledd:x.rykte.ledd+1};
+ const k=relN(d,a.id,b.id);d.rel[k]=Math.max(-9,Math.min(9,f+dr));for(const q of [a,b]){q.b.prat*=.25;q.pause=14+r()*16;q.prat={l,i:-1,n:0};q.gaar=false}a.prat.med=b;b.prat.med=a;a.prat.leder=true;a.f=b.x<a.x;b.f=a.x<b.x}
+function folkSteg(s,d,dt,natt=0,r=Math.random){s.t+=dt;s.natt=natt;s.kiosk=!!d.bygg.kiosk;
+ // De som står stille, gir hverandre plass.
+ for(const a of s.ag)if(!a.inne&&!a.borte&&!a.gaar&&!a.hend)for(const b of s.ag)if(b!==a&&!b.inne&&!b.borte&&!b.gaar&&Math.abs(a.y-b.y)<16&&Math.abs(a.x-b.x)<27){const x=a.x+(a.x>b.x||a.x===b.x&&a.id>b.id?1:-1)*dt*12;if(!sperret(x,a.y))a.x=x}
+ for(const k in HENDT)if((d.tell[k]||0)>(s.sett[k]||0)){s.sett[k]=d.tell[k];const q={d:[...HENDT[k]],ledd:0,nr:++s.nr};for(let i=0;i<2;i++)velg(s.ag,r).rykte={...q}}
+ if((s.nytt=(s.nytt??8)-dt)<0){s.nytt=70+r()*50;velg(s.ag,r).rykte={d:RYKTE.map(l=>velg(l,r)),ledd:0,nr:++s.nr}}
+ for(const a of s.ag){if(a.borte)continue;BEHOV.forEach((k,i)=>a.b[k]=Math.min(1,a.b[k]+a.fart[i]*dt*.0011*(k==='ro'?1+natt*3:1)));a.pause-=dt;if(a.si&&(a.si.n-=dt)<0)a.si=null;
+  if(a.hend)continue;
+  if(a.prat){const p=a.prat;if(p.leder&&(p.n-=dt)<=0){if(++p.i>=p.l.length){const b=p.med;a.prat=b.prat=null}else{const [h,t]=p.l[p.i];si(h,t,3);p.n=3}}continue}
+  if(a.vent>0){a.vent-=dt;a.gaar=false;continue}
+  if(a.vei.length){gaaVei(a,46+a.fart[4]*2,dt);continue}
+  a.gaar=false;if(a.g==='hjem')a.inne=true;const k=DEKKER[a.g];a.b[k]=Math.max(0,a.b[k]-dt*.07);
+  if((a.gjor-=dt)<0&&!(a.inne&&natt>.6))velgGjoremaal(s,d,a,natt,r)}
+ for(let i=0;i<s.ag.length;i++){const a=s.ag[i];if(a.borte||a.inne||a.prat||a.hend||a.vent>0||a.pause>0||a.b.prat<.25)continue;const b=s.ag.find(b=>b!==a&&!b.borte&&!b.inne&&!b.prat&&!b.hend&&!(b.vent>0)&&b.pause<=0&&Math.abs(b.x-a.x)<46&&Math.abs(b.y-a.y)<26);if(b)startPrat(s,d,a,b,r)}
+ snakkSelv(s,d,dt,natt,r);oppsok(s,d,dt,r);hendelseSteg(s,d,dt,natt,r);
+ for(const a of s.ag){if(a.emo&&(a.emo.t-=dt)<0)a.emo=null;if(a.prat&&!a.si&&!a.emo&&r()<dt*.55)a.emo={k:velg(forhold(d,a.id,a.prat.med.id)<-2?['sint','prikk']:['ler','hjerte','note','ide','prikk','ler'],r),t:1.5}}}
+const HENDER={tog:'danser konga',jakt:'er midt i en jakt',kast:'er i snøballkrig',vann:'er i vannkrig',tale:'er på folkemøte',sang:'synger'};
+const hvorEr=a=>a.hend?HENDER[a.hend.t]:a.gaar?({jobb:'er på vei til jobb',kaffe:'skal ha kaffe',dans:'skal ut og danse',lop:'skal se på lava',brygge:'skal til brygga',krim:'er på sporet av noe',gull:'skal grave gull',dyr:'skal klappe dyr',kveld:'skal på kveldsjobb',baal:'skal til bålet',lek:'skal på lekeplassen',hjem:'er på vei hjem',besok:'skal på besøk',fiske:'skal til tjernet',kafe:'skal på kafé',tur:'går en tur',blomst:'skal plukke blomster',vasse:'skal vasse i havet',bad:'skal i badestampen',benk:'skal sette seg litt',deg:'leter etter deg'})[a.g]:GJOR[a.g];
+const NOED={arb:'Jeg burde jobbe. Jeg burde virkelig det.',prat:'Endelig noen å prate med!',mat:'Jeg er så sulten at steinene ser gode ut.',ro:'Jeg er trøtt. Dalen er litt mye i dag.',moro:'Jeg har ikke hatt det gøy siden i sted.'};

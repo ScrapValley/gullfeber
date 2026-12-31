@@ -1,0 +1,22 @@
+{
+ "name": "Gullfeber & Gjeld",
+ "short_name": "Gullfeber",
+ "lang": "nb",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#7FD0D4",
+ "theme_color": "#FFCB2E",
+ "icons": [
+  {
+   "src": "ikon180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

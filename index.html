@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gullfeber &amp; Gjeld</title>
+<meta name="claude:search" content="Et norsk idle- og klikkespill om et tullete gullrush i Skrapdalen. Du graver deg ned gjennom ti lag i fjellet, ansetter formenn, svarer på telegrammer og går konkurs for å få gulltenner. Dalen er et kart sett ovenfra, der du går fra hus til hus. Der er det hage, mysterier, hytte å innrede og minispill med dans, flukt og hopp. Fargerikt, animert gruvetverrsnitt med små arbeidere, gruvevogner, døgnrytme og en by som vokser. Også kalt: incremental game, tycoon, clicker, gruvespill.">
+<meta name="description" content="Et norsk spill om et tullete gullrush.">
+<meta name="theme-color" content="#FFCB2E">
+<meta property="og:title" content="Gullfeber &amp; Gjeld">
+<meta property="og:description" content="Et norsk spill om et tullete gullrush. Gratis, uten reklame.">
+<meta name="apple-mobile-web-app-title" content="Gullfeber">
+<link rel="icon" href="ikon180.png">
+<link rel="apple-touch-icon" href="ikon180.png">
+<link rel="manifest" href="spill.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="start"><div><p class="logo">Gullfeber<br>&amp; Gjeld</p><button id="startK">Spill</button></div></div>
+<header>
+  <h1>Gullfeber &amp; Gjeld</h1>
+  <div class="money"><strong id="cash">0 kr</strong><span id="rate"></span></div>
+  <div class="tools"><button id="openSet" class="plain">Valg</button><claude-share></claude-share></div>
+</header>
+<div id="fever"><i id="feverBar"></i><span id="feverTxt">Gullfeber: hakk i fjellet</span></div>
+<main>
+  <section id="mine" aria-label="Gruva">
+    <div id="surface">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <button id="digger" aria-label="Hakk i fjellet"></button>
+      <p id="news" aria-live="off"></p>
+    </div>
+    <div class="modes" role="group" aria-label="Hvor mange du kjøper">
+      <span>Kjøp</span><button data-m="1">1</button><button data-m="10">10</button><button data-m="100">100</button><button data-m="neste">Til merke</button><button data-m="maks">Maks</button>
+    </div>
+    <div id="layers"></div>
+  </section>
+  <aside id="panel" aria-label="Kontoret">
+    <nav id="tabs">
+      <button data-t="menn">Formenn<b></b></button><button data-t="opp">Utstyr<b></b></button><button data-t="tann">Tenner<b></b></button><button data-t="bragd">Bragder<b></b></button><button data-t="dal">Dalen<b></b></button>
+    </nav>
+    <div id="body"></div>
+  </aside>
+</main>
+<div id="telegram" role="region" aria-label="Telegram" hidden></div>
+<button id="bird" aria-label="Fang skjæra som stjeler gull" hidden></button>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="toasts" role="status"></div>
+<dialog id="stage"><div class="stagehead"><h2 id="stTitle"></h2><button id="stK" hidden></button><button id="stX" class="plain">Lukk</button></div><div id="stBody"></div></dialog>
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+<script src="data.js"></script>
+<script src="dal.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="fx.js"></script>
+<script src="folk.js"></script>
+<script src="paradis.js"></script>
+<script src="sinn.js"></script>
+<script src="ost.js"></script>
+<script src="liv.js"></script>
+<script src="hendelser.js"></script>
+<script src="hjem.js"></script>
+<script src="saga.js"></script>
+<script src="musikk.js"></script>
+<script src="park.js"></script>
+<script src="ostspill.js"></script>
+<script src="hjemspill.js"></script>
+<script src="fest.js"></script>
+<script src="kart.js"></script>
+<script src="minispill.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
