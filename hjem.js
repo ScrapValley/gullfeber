@@ -102,10 +102,22 @@ function aapneBrev(d,now){if(!harBrev(d,now))return null;const h=hoytid(now),b=b
 // Vinden kommer i kast. 0 er stille, 1 er løse hatter.
 function vindNaa(ms){const p=ms/1000/150,n=Math.floor(p),q=p-n;return(n*6007+2)%3===0?Math.max(0,Math.min(1,q/.12,(1-q)/.12))*(.72+.28*Math.sin(ms/900)):0}
 const TUNBESOK=['Så fint du har fått det!','Jeg skulle bare låne en kopp sukker. Og bo her.','Er det ledig ved siden av nissen?','Her kunne jeg satt meg ned. Nå gjør jeg det.','Tunet ditt ligner deg. Litt skjevt og veldig koselig.','Hvem har laget dette? Du? Med hendene?','Jeg teller kos. Jeg kom til mange.'];
-const freshTun=()=>({sekk:{mel:3,melk:2,egg:1,kvist:5,blom:3},mat:{},kokt:{},lager:{gjerde:3,lykt:1},tun:[],tunN:0,sank:Array(SANK).fill(0),fav:{},gitt:{},brev:0,brevN:0,brevH:'',dagT:0,sett:0,aar:'kalender'});
+const freshTun=()=>({sekk:{mel:3,melk:2,egg:1,kvist:5,blom:3},mat:{},kokt:{},lager:{gjerde:3,lykt:1},tun:[],tunN:0,sank:Array(SANK).fill(0),fav:{},gitt:{},brev:0,brevN:0,brevH:'',dagT:0,sett:0,aar:'kalender',takk:[],besT:0});
 function reviveTun(d,o,now=Date.now()){if(o.sekk&&typeof o.sekk==='object'){d.sekk={};for(const k in VARER)if(o.sekk[k]>=1)d.sekk[k]=Math.floor(tall(o.sekk[k],99))}
  if(o.lager&&typeof o.lager==='object'){d.lager={};for(const [k] of [...TUNTING,...KREMMER])if(o.lager[k]>=1)d.lager[k]=Math.floor(tall(o.lager[k],99))}
  for(const [k] of RETTER){if(o.mat?.[k]>=1)d.mat[k]=Math.floor(tall(o.mat[k],99));if(o.kokt?.[k]>=1)d.kokt[k]=Math.floor(tall(o.kokt[k]))}
  d.tunN=heltall(o.tunN,KOSTRINN.length);if(Array.isArray(o.tun))for(const q of o.tun)if(q&&tunTing(q.k)&&Number.isInteger(q.x)&&Number.isInteger(q.y)&&q.x>=0&&q.x<TUNX&&q.y>=0&&q.y<TUNRAD[d.tunN]&&!tunPaa(d,q.x,q.y))d.tun.push({k:q.k,x:q.x,y:q.y});
  if(Array.isArray(o.sank))d.sank=d.sank.map((_,i)=>Math.min(tall(o.sank[i],1e15),now+3*SANKTID));for(const id in YNDLING){if(o.fav?.[id])d.fav[id]=1;if(o.gitt?.[id])d.gitt[id]=Math.floor(tall(o.gitt[id]))}
- for(const k of ['brev','brevN','dagT','sett'])d[k]=Math.floor(tall(o[k]));d.aar=ARVALG.includes(o.aar)?o.aar:'kalender';if(HOYTID.some(h=>h[0]===o.brevH))d.brevH=o.brevH}
+ if(Array.isArray(o.takk))d.takk=o.takk.filter(q=>Array.isArray(q)&&/^[a-z0-9]{4,16}$/.test(q[0])).slice(-60).map(q=>[q[0],Math.floor(tall(q[1]))]);for(const k of ['brev','brevN','dagT','sett','besT'])d[k]=Math.floor(tall(o[k]));d.aar=ARVALG.includes(o.aar)?o.aar:'kalender';if(HOYTID.some(h=>h[0]===o.brevH))d.brevH=o.brevH}
+
+// --- Besøk: tunet ditt som en lenke. Bare ting og klær er med, aldri navn. ---
+const FIGFELT=['f','h','s','k','g','m','b','r','l','v','w'];
+const tunKode=d=>`${d.tunN}-${helt(d)<0?'':FIGFELT.map(k=>d.fam[helt(d)][k]+1).join('.')}-${d.tun.map(q=>q.k+q.x+q.y).join('_')}`;
+function lesTun(kode){const m=/^(\d)-([\d.]{0,60})-([a-z0-9_]{3,1500})$/.exec(String(kode));if(!m)return null;const f=m[2].split('.').map(Number),fig=Object.fromEntries(FIGFELT.map((k,i)=>[k,(f[i]||1)-1]));
+ const d=reviveDal({tunN:+m[1],fam:m[2]?[{n:'',...fig}]:[],hvem:m[2]?0:-1,tun:m[3].split('_').map(q=>/^([a-z]+)(\d)(\d)$/.exec(q)).filter(Boolean).map(q=>({k:q[1],x:+q[2],y:+q[3]}))});for(const q of d.fam)q.n='';return d.tun.length?d:null}
+const HILSNER=['Så fint tun! Jeg flytter inn på tirsdag.','Jeg rørte ingenting. Nesten ingenting.','Nissen din blunket til meg. Vi må snakke om nissen.','Ti av ti. Jeg trakk ett poeng, men la det tilbake.'];
+const takkKode=(vare,nr,id)=>`${vare}-${nr}-${id}`;
+// Hver takk kan åpnes én gang, og postkassa tar fem om dagen.
+function taTakk(d,kode,now){const m=/^([a-z]+)-(\d)-([a-z0-9]{4,16})$/.exec(String(kode));if(!m||!IGJENGAVE.includes(m[1])||!HILSNER[m[2]])return{feil:'Lenken er ikke hel. Be om å få den en gang til.'};if(d.takk.some(q=>q[0]===m[3]))return{feil:'Denne takken har du alt åpnet.'};const g=dagNr(now);if(d.takk.filter(q=>q[1]===g).length>=5)return{feil:'Postkassa er full i dag. Prøv i morgen.'};d.takk=[...d.takk,[m[3],g]].slice(-60);faa(d,m[1],3);d.knapp+=3;d.v++;return{k:m[1],n:3,t:HILSNER[m[2]]}}
+// Det første besøket hver dag gir tre knapper.
+function paaBesok(d,now){const g=dagNr(now);if(d.besT===g)return 0;d.besT=g;d.knapp+=3;d.v++;return 3}

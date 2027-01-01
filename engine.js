@@ -70,3 +70,9 @@ function bankrupt(s){const p=pending(s);if(!p)return null;const f=fresh();
   if(s.perks.impl)for(let i=0;i<4;i++)f.mgr[i]=true;if(s.perks.diplom)f.kurs=s.kurs.map(k=>Math.floor(k/2));return f}
 function perk(s,id){const p=PERKS.find(p=>p.id===id);if(!p||s.perks[id]||p.cost>s.teeth)return false;s.teeth-=p.cost;s.perks[id]=1;return true}
 function newFeats(s){return FEATS.map((f,i)=>i).filter(i=>!s.feats[i]&&FEATS[i][2](s)).map(i=>(s.feats[i]=1,i))}
+
+// Veiviseren: tre små mål for den som er helt ny. m er stedet pila peker på, -1 er gruva.
+function veiviser(s){if(s.resets||s.all>5e4)return null;
+ if(s.taps<10)return{m:-1,i:0,t:'Gå til gruva',g:`Hakk i fjellet: ${s.taps} av 10`};
+ if(s.n[0]<5)return{m:-1,i:1,t:'Kjøp vaskepanner i gruva',g:`Kjøp vaskepanner: ${s.n[0]} av 5`};
+ if(s.dal.venn.every(v=>!v))return{m:-2,i:2,t:'Si hei til Tante Borghild på torget',g:'Gå opp i dalen og hils på tante'};return null}

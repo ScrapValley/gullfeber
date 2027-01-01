@@ -10,10 +10,11 @@ let fraKart=false,iKart=false;
 // Lukk går ut av huset og tilbake til kartet når du kom derfra, ellers til gruva.
 function lukk(ned){if(fraKart&&!iKart&&!ned){D().v++;U.save();U.tegn();aapneKart()}else st.close()}
 function aapneKart(){fraKart=true;stopp=kart()}
-function apne(tittel,html,full,k){stopp&&stopp();stopp=null;U.stille();iKart=!!k;st.classList.toggle('kart',iKart);$('#stX').textContent=iKart?'Til gruva':'Lukk';if(fraKart)html=html.replace('Tilbake til gruva','Tilbake til dalen');$('#stTitle').textContent=tittel;body.className=full?'full':'';body.innerHTML=html;if(!st.open)st.showModal();visK();st.scrollTop=0}
+function apne(tittel,html,full,k){stopp&&stopp();stopp=null;U.stille();iKart=!!k;st.classList.toggle('kart',iKart);$('#stP').textContent='';visP();$('#stX').textContent=iKart?'Til gruva':'Lukk';if(fraKart)html=html.replace('Tilbake til gruva','Tilbake til dalen');$('#stTitle').textContent=tittel;body.className=full?'full':'';body.innerHTML=html;if(!st.open)st.showModal();visK();st.scrollTop=0}
 const spillMus=o=>{if(D().mus)musikk({vinter:arstid(Date.now())==='vinter',...o})},bakgrunn=()=>{const g=$('#gc');if(!iKart&&!$('#start')&&!g?.dans)spillMus({stil:stilFor($('#stTitle').textContent),puls:g?.puls||0})};
+const visP=()=>{const e=$('#stP'),t=iKart&&st.open?U.kr(U.S.cash)+(innerWidth>700?' og '+U.kr(rate(U.S)*boost(U.S))+' i sekundet':''):'';if(e.textContent!==t)e.textContent=t};
 let sistK=null;const teller2=$('#stK');teller2.onclick=()=>U.toast('Knapper får du av minispill, fisk, skatter, sideoppdrag, dyr og ekspedisjoner.');
-const visK=()=>{if(!st.open){sistK=null;return}const n=D().knapp;teller2.hidden=false;if(n===sistK)return;if(sistK!=null&&n>sistK){teller2.classList.remove('opp');void teller2.offsetWidth;teller2.classList.add('opp');teller2.dataset.pluss='+'+U.num(n-sistK);if(iKart)U.sfx('mynt')}sistK=n;teller2.innerHTML='<i aria-hidden="true"></i>';teller2.append(U.num(n));teller2.setAttribute('aria-label',U.num(n)+' knapper')};setInterval(visK,150);
+const visK=()=>{if(!st.open){sistK=null;return}const n=D().knapp;teller2.hidden=false;if(n===sistK)return;if(sistK!=null&&n>sistK){teller2.classList.remove('opp');void teller2.offsetWidth;teller2.classList.add('opp');teller2.dataset.pluss='+'+U.num(n-sistK);if(iKart)U.sfx('mynt')}sistK=n;teller2.innerHTML='<i aria-hidden="true"></i>';teller2.append(U.num(n));teller2.setAttribute('aria-label',U.num(n)+' knapper')};setInterval(()=>{visK();visP()},150);
 $('#stX').onclick=()=>lukk();st.addEventListener('cancel',e=>{if(fraKart&&!iKart){e.preventDefault();lukk()}});st.addEventListener('close',()=>{if(st.open)return;fraKart=iKart=false;stopp&&stopp();stopp=null;body.innerHTML='';D().v++;U.save();U.tegn()});
 function lokke(fn){let on=true,l=performance.now();const f=t=>{if(!on)return;const dt=Math.max(0,Math.min(.05,(t-l)/1000));l=t;requestAnimationFrame(f);if(!document.hidden)fn(dt)};requestAnimationFrame(f);return ()=>on=false}
 function slutt(h,linjer,igjen){apne(h,`<p id="slTxt" class="big" style="font-size:20px"></p><p id="slT2"></p><div class="two"><button id="slI">En gang til</button><button id="slX">Tilbake til gruva</button></div>`);$('#slTxt').textContent=linjer[0];$('#slT2').textContent=linjer[1];$('#slI').onclick=igjen;$('#slX').onclick=()=>lukk();U.save()}
@@ -290,5 +291,6 @@ const ost=lagOst({U,$,D,ctx,apne,spill,slutt,lonn,tegnFunn,lukk});
 const eventyr=lagFest({U,$,D,spill,lukk,apne});
 const hjem=lagHjem({U,$,D,ctx,apne,lokke,lonn,settStopp:f=>stopp=f});
 const musikk=lagMusikk(U);
-const kart=lagKart({musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
-return {bakgrunn,kart:aapneKart,fane,tegnFane,oppdater,varsel,klikk,funn}}
+const nytt=()=>{if(st.open)aapneKart()};
+const kart=lagKart({S:()=>U.S,lonn,valg:U.valg,musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
+return {bakgrunn,nytt,varm:()=>kart.varm(),lenke:t=>hjem.lenke(t),iKart:()=>iKart&&st.open,kart:aapneKart,fane,tegnFane,oppdater,varsel,klikk,funn}}

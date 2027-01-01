@@ -96,14 +96,14 @@ const famKode=d=>btoa(JSON.stringify({fam:d.fam,dyr:d.dyr}).replace(/[\u007f-\uf
 function hentFam(d,kode){let o;try{o=JSON.parse(atob(kode.replace(/\s/g,'')))}catch{return false}if(!o||!Array.isArray(o.fam))return false;const n=reviveDal({fam:o.fam,dyr:o.dyr});if(!n.fam.length)return false;d.fam=n.fam;d.dyr=n.dyr;d.hytte=d.hytte.filter(q=>finnTing(d,q.k));d.v++;return true}
 function slettFam(d,i){if(d.hvem===i)d.hvem=-1;else if(d.hvem>i)d.hvem--;d.fam.splice(i,1);d.hytte=d.hytte.filter(q=>q.k!=='fam'+i);for(const q of d.hytte)if(q.k.startsWith('fam')&&+q.k[3]>i)q.k='fam'+(+q.k[3]-1);d.v++}
 
-function freshDal(){return{fam:[],dyr:[...DYR],venn:DALFOLK.map(()=>0),knapp:6,tell:{},opp:[],hage:Array(6).fill(null),funn:{},sak:0,sakT:0,rad:0,radT:0,pumpe:29,pos:[502,262],hvem:-1,rel:{},bygg:{},dyrt:{},plukk:Array(GLIMT).fill(0),fisk:{},mus2:{},skatt:0,eksp:[],ost:0,saga:{n:0,s:0,fra:{}},mus:1,dans:0,men:{},side:[],sideN:0,egg:{},...freshTun(),verk:{p:0,feil:-1,fikset:0,neste:50,uke:1,rekord:0},hytte:[],eier:{},tapet:0,ant:{hat:'slouch',shirt:SKJORTER[0],beard:SKJEGG[0],motiv:''},kanal:{abo:253,t:0,sett:0,sist:null},best:{dans:0,flukt:0,lop:0,kafe:0},v:1}}
+function freshDal(){return{fam:[],dyr:[...DYR],venn:DALFOLK.map(()=>0),knapp:6,tell:{},opp:[],hage:Array(6).fill(null),funn:{},sak:0,sakT:0,rad:0,radT:0,pumpe:29,pos:[500,800],vogn:0,hvem:-1,rel:{},bygg:{},dyrt:{},plukk:Array(GLIMT).fill(0),fisk:{},mus2:{},skatt:0,eksp:[],ost:1,saga:{n:0,s:0,fra:{}},mus:1,dans:0,men:{},side:[],sideN:0,egg:{},...freshTun(),verk:{p:0,feil:-1,fikset:0,neste:50,uke:1,rekord:0},hytte:[],eier:{},tapet:0,ant:{hat:'slouch',shirt:SKJORTER[0],beard:SKJEGG[0],motiv:''},kanal:{abo:253,t:0,sett:0,sist:null},best:{dans:0,flukt:0,lop:0,kafe:0},v:1}}
 const tall=(x,max=1e9)=>Number.isFinite(x)&&x>=0?Math.min(x,max):0;
 function reviveDal(o){const d=freshDal();if(!o||typeof o!=='object')return d;
  d.venn=d.venn.map((_,i)=>tall(o.venn?.[i]));if(Number.isFinite(o.knapp))d.knapp=Math.floor(tall(o.knapp));
  for(const [,k] of OPPDRAG)if(o.tell?.[k])d.tell[k]=tall(o.tell[k]);
  if(Array.isArray(o.opp))d.opp=o.opp.filter(q=>q&&OPPDRAG[q.i]&&Number.isFinite(q.fra)).slice(0,3).map(q=>({i:q.i,fra:q.fra}));
  d.hage=d.hage.map((_,i)=>{const h=o.hage?.[i];return h&&VEKSTER[h.k]&&Number.isFinite(h.t)?{k:h.k,t:h.t}:null});
- FUNN.forEach((_,i)=>{if(o.funn?.[i])d.funn[i]=tall(o.funn[i])});d.sak=Math.floor(tall(o.sak));d.sakT=tall(o.sakT,1e15);d.rad=Math.floor(tall(o.rad));d.radT=tall(o.radT,1e15);d.pumpe=Math.max(29,Math.floor(tall(o.pumpe)));if(Array.isArray(o.pos)&&o.pos.length===2&&o.pos.every(Number.isFinite))d.pos=[tall(o.pos[0],KW),tall(o.pos[1],KH)];for(const [k] of BYGG)if(o.bygg?.[k])d.bygg[k]=1;for(const [k] of ARTER)if(o.dyrt?.[k])d.dyrt[k]={t:Math.min(10,Math.floor(tall(o.dyrt[k].t))),n:rensNavn(o.dyrt[k].n).trim()};if(Array.isArray(o.plukk))d.plukk=Array.from({length:GLIMT},(_,i)=>Math.min(tall(o.plukk[i],1e15),Date.now()+3*GLIMTTID));d.mus=o.mus===0?0:1;d.dans=heltall(o.dans,3);for(const k in o.men||{})if(/^[fn]\d+$/.test(k)&&Array.isArray(o.men[k])&&o.men[k].length===TEMA.length&&Object.keys(d.men).length<40)d.men[k]=o.men[k].map(v=>Math.max(-3,Math.min(3,Math.round(v)||0)));if(Array.isArray(o.side))d.side=o.side.filter(vaskSide).slice(0,3).map(q=>({t:q.t,fra:q.fra,til:q.til,ting:q.ting,sted:q.sted,dyr:q.dyr,ok:q.ok?1:0,...(q.t==='gjor'?{k:q.k,n:Math.min(99,q.n),ved:q.ved}:{})}));d.sideN=Math.floor(tall(o.sideN));for(const [k] of EGG)if(o.egg?.[k])d.egg[k]=1;for(const k in o.rel||{})if(/^[fn]\d+-[fn]\d+$/.test(k)&&Number.isFinite(o.rel[k])&&Object.keys(d.rel).length<200)d.rel[k]=Math.max(-9,Math.min(9,Math.round(o.rel[k])));if(Number.isInteger(o.hvem)&&o.hvem>=0&&o.hvem<MAKSFAM)d.hvem=o.hvem;
+ FUNN.forEach((_,i)=>{if(o.funn?.[i])d.funn[i]=tall(o.funn[i])});d.sak=Math.floor(tall(o.sak));d.sakT=tall(o.sakT,1e15);d.rad=Math.floor(tall(o.rad));d.radT=tall(o.radT,1e15);d.pumpe=Math.max(29,Math.floor(tall(o.pumpe)));if(Array.isArray(o.pos)&&o.pos.length===2&&o.pos.every(Number.isFinite))d.pos=[tall(o.pos[0],KW),tall(o.pos[1],KH)];d.vogn=Math.min(tall(o.vogn,1e15),Date.now());for(const [k] of BYGG)if(o.bygg?.[k])d.bygg[k]=1;for(const [k] of ARTER)if(o.dyrt?.[k])d.dyrt[k]={t:Math.min(10,Math.floor(tall(o.dyrt[k].t))),n:rensNavn(o.dyrt[k].n).trim()};if(Array.isArray(o.plukk))d.plukk=Array.from({length:GLIMT},(_,i)=>Math.min(tall(o.plukk[i],1e15),Date.now()+3*GLIMTTID));d.mus=o.mus===0?0:1;d.dans=heltall(o.dans,3);for(const k in o.men||{})if(/^[fn]\d+$/.test(k)&&Array.isArray(o.men[k])&&o.men[k].length===TEMA.length&&Object.keys(d.men).length<40)d.men[k]=o.men[k].map(v=>Math.max(-3,Math.min(3,Math.round(v)||0)));if(Array.isArray(o.side))d.side=o.side.filter(vaskSide).slice(0,3).map(q=>({t:q.t,fra:q.fra,til:q.til,ting:q.ting,sted:q.sted,dyr:q.dyr,ok:q.ok?1:0,...(q.t==='gjor'?{k:q.k,n:Math.min(99,q.n),ved:q.ved}:{})}));d.sideN=Math.floor(tall(o.sideN));for(const [k] of EGG)if(o.egg?.[k])d.egg[k]=1;for(const k in o.rel||{})if(/^[fn]\d+-[fn]\d+$/.test(k)&&Number.isFinite(o.rel[k])&&Object.keys(d.rel).length<200)d.rel[k]=Math.max(-9,Math.min(9,Math.round(o.rel[k])));if(Number.isInteger(o.hvem)&&o.hvem>=0&&o.hvem<MAKSFAM)d.hvem=o.hvem;
  if(o.verk){for(const k of ['p','fikset','neste','uke','rekord'])if(Number.isFinite(o.verk[k]))d.verk[k]=tall(o.verk[k]);d.verk.feil=[0,1,2].includes(o.verk.feil)?o.verk.feil:-1}
  if(Array.isArray(o.fam))d.fam=o.fam.filter(q=>q&&typeof q==='object').slice(0,MAKSFAM).map(vaskFigur);d.dyr=DYR.map((n,i)=>rensNavn(o.dyr?.[i]).trim()||n);
  if(Array.isArray(o.hytte))d.hytte=o.hytte.filter(q=>q&&typeof q.k==='string'&&finnTing(d,q.k)&&Number.isFinite(q.x)&&Number.isFinite(q.y)).slice(0,40).map(q=>({k:q.k,x:q.x,y:q.y,f:!!q.f}));
@@ -182,16 +182,17 @@ function pumpeSpark(s){if(s.fase!==1||s.ferdig)return null;const ja=Math.abs(s.p
 // STEDER følger DALFOLK. x,y er midt på forkanten av huset, w bredden som sperrer.
 const KW=2000,KH=1500,STEDER=[[190,730,104],[180,430,120],[800,730,96],[190,1110,120],[260,920,108],[230,1300,170],[750,920,120],[800,1110,150],[740,1300,90],[650,345,86],[830,430,110],[640,730,88],[1240,745,96],[1525,1010,124],[1600,1250,136],[1550,370,96],[1150,1312,116]];
 const BUTIKK=11,TUN=16;
-const GRUVA=[500,205],TORG=[500,752],BEKK=[[95,170],[120,330],[100,470],[210,552],[380,566],[560,548],[720,566],[880,540],[1010,556],[1160,594],[1290,618],[1400,632]],TJERN=[1500,640,184,102];
+const FJELL=[500,205],GRUVA=[400,668],TORG=[500,752],BEKK=[[95,170],[120,330],[100,470],[210,552],[380,566],[560,548],[720,566],[880,540],[1010,556],[1160,594],[1290,618],[1400,632]],TJERN=[1500,640,184,102];
 const dorTil=i=>i<0?[GRUVA[0],GRUVA[1]+28]:[STEDER[i][0],STEDER[i][1]+22];
 // Veiene er faste baner. Alle som går, følger dem, og ringveien binder husene sammen på utsiden.
-const VEIER=[[dorTil(-1),[508,480],[496,640],[500,752],[506,1000],[498,1200],[500,1390]],...STEDER.slice(0,12).map((_,i)=>{const [x,y]=dorTil(i);return[[500,y],[(500+x)/2,y+(i%2?5:-5)],[x,y]]}),
+const VEIER=[[[FJELL[0],FJELL[1]+28],[508,480],[496,640],[500,752],[506,1000],[498,1200],[500,1390]],...STEDER.slice(0,12).map((_,i)=>{const [x,y]=dorTil(i);return[[500,y],[(500+x)/2,y+(i%2?5:-5)],[x,y]]}),
  [dorTil(0),[80,752],[58,850],[60,942],[58,1040],[60,1132],[58,1230],[80,1322],dorTil(5)],[dorTil(4),[60,942]],[dorTil(3),[60,1132]],
  [dorTil(10),[920,452],[940,545],[940,650],[938,752],[940,850],[940,942],[938,1040],[940,1132],[938,1230],[915,1322],dorTil(8)],[dorTil(2),[938,752]],[dorTil(6),[940,942]],[dorTil(7),[940,1132]],
  // østsida: hovedveien sør for tjernet, fjellveien i nord, runden i skogen og stien langs havet
  [[938,752],[1060,762],[1180,800],[1300,850],[1450,860],[1600,850],[1750,800],[1840,700]],[[1840,700],[1860,560],[1800,430],[1640,400],[1450,420],[1250,430],[1100,430],[1010,470],[930,498]],
  [[1375,855],[1360,960],[1380,1080],[1370,1200],[1400,1300],[1520,1340],[1700,1330],[1800,1230],[1810,1080],[1780,950],[1675,825]],[[939,1181],[1060,1195],[1200,1160],[1375,1140]],
  [[1240,825],dorTil(12)],[[1370,1020],[1450,1036],dorTil(13)],[dorTil(13),[1660,1040],[1795,1015]],[dorTil(14),[1610,1335]],[dorTil(15),[1545,410]],[[1525,855],[1518,800],[1512,768]],
+ [dorTil(-1),[400,752]],
  // hjem til tunet ditt, sør i skogen
  [[1200,1160],[1258,1230],[1246,1320],dorTil(16),[1040,1348],[930,1290]]];
 // Samme kurve brukes til å tegne veien og til å gå på den.
@@ -200,12 +201,17 @@ const kurve=l=>{const u=[l[0]];let p=l[0];for(let i=1;i<l.length-1;i++){const b=
 const KURVER=VEIER.map(kurve),PKT=KURVER.flat(),NABO=PKT.map(()=>[]);
 {let n=0;const v=[];KURVER.forEach((k,i)=>k.forEach((_,j)=>{v[n]=i;if(j){NABO[n].push(n-1);NABO[n-1].push(n)}n++}));for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)if(v[a]!==v[b]&&Math.hypot(PKT[a][0]-PKT[b][0],PKT[a][1]-PKT[b][1])<13){NABO[a].push(b);NABO[b].push(a)}}
 const tilLinje=(x,y,l)=>{let m=1e9;for(let i=1;i<l.length;i++){const [a,b]=l[i-1],p=l[i][0]-a,q=l[i][1]-b,k=clamp01(((x-a)*p+(y-b)*q)/(p*p+q*q||1));m=Math.min(m,Math.hypot(x-a-p*k,y-b-q*k))}return m};
-const naerPkt=(x,y)=>{let b=0,m=1e9;for(let n=0;n<PKT.length;n++){const h=Math.hypot(PKT[n][0]-x,PKT[n][1]-y);if(h<m){m=h;b=n}}return b};
+// Veipunktene ligger i ruter på 80, så vi bare leter i nabolaget i stedet for i hele dalen.
+const RUTE=80,RUTER=new Map(),ruteNr=(a,b)=>a*1000+b;PKT.forEach((p,n)=>{const k=ruteNr(Math.floor(p[0]/RUTE),Math.floor(p[1]/RUTE));RUTER.has(k)?RUTER.get(k).push(n):RUTER.set(k,[n])});
+const naerPkt=(x,y)=>{let b=0,m=1e9;const X=Math.floor(x/RUTE),Y=Math.floor(y/RUTE);for(let g=0;g<60&&m>=(g-1)*RUTE;g++)for(let i=-g;i<=g;i++)for(let j=-g;j<=g;j+=Math.abs(i)===g||!g?1:2*g)for(const n of RUTER.get(ruteNr(X+i,Y+j))||[]){const h=Math.hypot(PKT[n][0]-x,PKT[n][1]-y);if(h<m||h===m&&n<b){m=h;b=n}}return b};
 const veiAvstand=(x,y)=>{const p=PKT[naerPkt(x,y)];return Math.hypot(p[0]-x,p[1]-y)},paaVei=(x,y,r=17)=>veiAvstand(x,y)<r;
-const sperret=(x,y)=>x<20||x>KW-20||y<GRUVA[1]+12||y>1404||((x-TJERN[0])/TJERN[2])**2+((y-TJERN[1])/TJERN[3])**2<1||STEDER.some(([a,b,w])=>Math.abs(x-a)<w/2+6&&y>b-62&&y<b+5);
+const sperret=(x,y)=>x<20||x>KW-20||y<FJELL[1]+12||y>1404||Math.abs(x-GRUVA[0])<64&&y>GRUVA[1]-62&&y<GRUVA[1]+5||((x-TJERN[0])/TJERN[2])**2+((y-TJERN[1])/TJERN[3])**2<1||STEDER.some(([a,b,w])=>Math.abs(x-a)<w/2+6&&y>b-62&&y<b+5);
 // Korteste vei langs banene, med et siste lite steg bort til målet.
 function finnVei(ax,ay,bx,by){const a=naerPkt(ax,ay),b=naerPkt(bx,by),D=PKT.map(()=>1e9),fra=[],ferdig=[],aapne=new Set([a]);D[a]=0;
  while(aapne.size){let n=-1;for(const q of aapne)if(n<0||D[q]<D[n])n=q;if(n===b)break;aapne.delete(n);ferdig[n]=1;for(const m of NABO[n]){if(ferdig[m])continue;const d=D[n]+Math.hypot(PKT[n][0]-PKT[m][0],PKT[n][1]-PKT[m][1]);if(d<D[m]){D[m]=d;fra[m]=n;aapne.add(m)}}}
  if(D[b]>=1e9)return[];const v=[];for(let n=b;n!=null;n=fra[n])v.push(PKT[n]);v.reverse();const h=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
  if(v.length>1&&h([ax,ay],v[1])<=h(v[0],v[1])+2)v.shift();if(v.length>1&&h([bx,by],v[v.length-2])<=h(v[v.length-1],v[v.length-2])+2)v.pop();v.push([bx,by]);return v}
+// Gullvogna ved gruva fylles på fem minutter. Den venter på deg, og renner aldri over.
+const VOGNTID=300e3,vognFull=(d,now)=>clamp01((now-d.vogn)/VOGNTID);
+function tomVogn(d,now){const m=vognFull(d,now);if(m<.2)return 0;d.vogn=now;d.v++;return m}
 const helt=d=>d.fam[d.hvem]?d.hvem:-1;

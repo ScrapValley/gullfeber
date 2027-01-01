@@ -4,7 +4,7 @@ const BYGG=[
  ['lykt','Gatelykter',4,'Lyser om natta. Fant dem i en annen dal.',531,690],
  ['blomst','Blomsterbed',5,'Sommerfugler liker dem. Jeg liker sommerfuglene. De er blanke.',565,812],
  ['benk','Benker',6,'Helt nye. De har bare vært sittet på av deg.',566,704],
- ['bie','Bikuber',8,'Tre kuber. Biene er med på kjøpet, enten du vil eller ikke.',372,672],
+ ['bie','Bikuber',8,'Tre kuber. Biene er med på kjøpet, enten du vil eller ikke.',76,646],
  ['dam','Andedam',10,'Vannet er brukt, men bare av fisk.',405,1238],
  ['kiosk','Vaffelkiosk',12,'Gratis lukt. Vaflene står folk i kø for.',430,906],
  ['baal','Bålplass',12,'Folk samles her når det blir mørkt.',650,1396],
