@@ -96,9 +96,9 @@ const famKode=d=>btoa(JSON.stringify({fam:d.fam,dyr:d.dyr}).replace(/[\u007f-\uf
 function hentFam(d,kode){let o;try{o=JSON.parse(atob(kode.replace(/\s/g,'')))}catch{return false}if(!o||!Array.isArray(o.fam))return false;const n=reviveDal({fam:o.fam,dyr:o.dyr});if(!n.fam.length)return false;d.fam=n.fam;d.dyr=n.dyr;d.hytte=d.hytte.filter(q=>finnTing(d,q.k));d.v++;return true}
 function slettFam(d,i){if(d.hvem===i)d.hvem=-1;else if(d.hvem>i)d.hvem--;d.fam.splice(i,1);d.hytte=d.hytte.filter(q=>q.k!=='fam'+i);for(const q of d.hytte)if(q.k.startsWith('fam')&&+q.k[3]>i)q.k='fam'+(+q.k[3]-1);d.v++}
 
-function freshDal(){return{fam:[],dyr:[...DYR],venn:DALFOLK.map(()=>0),knapp:6,tell:{},opp:[],hage:Array(6).fill(null),funn:{},sak:0,sakT:0,rad:0,radT:0,pumpe:29,pos:[500,800],vogn:0,hvem:-1,rel:{},bygg:{},dyrt:{},plukk:Array(GLIMT).fill(0),fisk:{},mus2:{},skatt:0,eksp:[],ost:1,saga:{n:0,s:0,fra:{}},mus:1,dans:0,men:{},side:[],sideN:0,egg:{},...freshTun(),verk:{p:0,feil:-1,fikset:0,neste:50,uke:1,rekord:0},hytte:[],eier:{},tapet:0,ant:{hat:'slouch',shirt:SKJORTER[0],beard:SKJEGG[0],motiv:''},kanal:{abo:253,t:0,sett:0,sist:null},best:{dans:0,flukt:0,lop:0,kafe:0},v:1}}
+function freshDal(){return{fam:[],dyr:[...DYR],venn:DALFOLK.map(()=>0),knapp:6,tell:{},opp:[],hage:Array(6).fill(null),funn:{},sak:0,sakT:0,rad:0,radT:0,pumpe:29,pos:[500,800],vogn:0,hvem:-1,rel:{},bygg:{},dyrt:{},plukk:Array(GLIMT).fill(0),fisk:{},mus2:{},skatt:0,eksp:[],ost:1,saga:{n:0,s:0,fra:{}},mus:1,dans:0,men:{},side:[],sideN:0,egg:{},...freshTun(),dyp:freshDyp(),verk:{p:0,feil:-1,fikset:0,neste:50,uke:1,rekord:0},hytte:[],eier:{},tapet:0,ant:{hat:'slouch',shirt:SKJORTER[0],beard:SKJEGG[0],motiv:''},kanal:{abo:253,t:0,sett:0,sist:null},best:{dans:0,flukt:0,lop:0,kafe:0},v:1}}
 const tall=(x,max=1e9)=>Number.isFinite(x)&&x>=0?Math.min(x,max):0;
-function reviveDal(o){const d=freshDal();if(!o||typeof o!=='object')return d;
+function reviveDal(o){const d=freshDal();if(!o||typeof o!=='object')return d;d.dyp=reviveDyp(o.dyp);
  d.venn=d.venn.map((_,i)=>tall(o.venn?.[i]));if(Number.isFinite(o.knapp))d.knapp=Math.floor(tall(o.knapp));
  for(const [,k] of OPPDRAG)if(o.tell?.[k])d.tell[k]=tall(o.tell[k]);
  if(Array.isArray(o.opp))d.opp=o.opp.filter(q=>q&&OPPDRAG[q.i]&&Number.isFinite(q.fra)).slice(0,3).map(q=>({i:q.i,fra:q.fra}));

@@ -56,5 +56,5 @@ const sagaKlar=d=>!!sagaNaa(d)&&d.saga.s===1&&sagaTall(d).every(q=>q[1]>=q[2]);
 const sagaVil=d=>!!sagaNaa(d)&&(d.saga.s===0||sagaKlar(d));
 function sagaStart(d){const q=sagaNaa(d);if(!q||d.saga.s)return false;d.saga.s=1;d.saga.fra={};for(const [k] of q.maal)d.saga.fra[k]=d.tell[k]||0;d.v++;return true}
 function sagaFerdig(d){if(!sagaKlar(d))return null;const q=sagaNaa(d);d.saga={n:d.saga.n+1,s:0,fra:{}};d.knapp+=q.k;d.venn[q.h]+=5;hend(d,'saga');d.v++;return q}
-const sagaTekst=d=>{const q=sagaNaa(d);if(!q)return'Skrapfesten er i gang hver natt';const h=folkNavn(d,q.h);if(q.fest)return'Alt er klart: Start Skrapfesten!';if(!d.saga.s)return`Snakk med ${h}`;if(sagaKlar(d))return`Tilbake til ${h}`;const m=sagaTall(d).find(m=>m[1]<m[2]);return`${m[0]} (${m[1]} av ${m[2]})`};
+const sagaTekst=d=>{const q=sagaNaa(d);if(!q)return d.dyp.best<DBUNN?`Grav til bunns i Dypet (${d.dyp.best*10} av ${DBUNN*10} m)`:'Skrapfesten er i gang hver natt';const h=folkNavn(d,q.h);if(q.fest)return'Alt er klart: Start Skrapfesten!';if(!d.saga.s)return`Snakk med ${h}`;if(sagaKlar(d))return`Tilbake til ${h}`;const m=sagaTall(d).find(m=>m[1]<m[2]);return`${m[0]} (${m[1]} av ${m[2]})`};
 function reviveSaga(d,o){const n=heltall(o?.n,SAGA.length+1);d.saga={n,s:n<SAGA.length&&o?.s?1:0,fra:{}};if(d.saga.s)for(const [k] of SAGA[n].maal)d.saga.fra[k]=Math.min(tall(o.fra?.[k]),d.tell[k]||0)}

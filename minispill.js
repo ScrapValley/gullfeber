@@ -22,14 +22,14 @@ function slutt(h,linjer,igjen){apne(h,`<p id="slTxt" class="big" style="font-siz
 // --- Fanen ---
 const kn=(id,t,no)=>`<button class="pay${no?' no':''}" data-a="dal" data-id="${id}">${t}</button>`;
 function fane(){const d=D();fyllOppdrag(d);const v=d.verk,n=vennebonus(d);
- return `<h2>Dalen</h2><p>Bli venn med folk. Hvert hjerte gir 1 % mer inntekt${n?`, nå ${n} %`:''}.</p><p class="dalrad"><span class="saldo">${U.num(d.knapp)} knapper</span>${kn('fam',d.fam.length?'Endre familien':'Lag familien')}</p><button class="pay wide" data-a="dal" data-id="kart">Gå ut i dalen</button><button class="pay wide" data-a="dal" data-id="gaa16">Tunet ditt${harBrev(d,Date.now())?' (nytt brev)':''}</button><div class="two" style="margin-bottom:12px">${kn('butikk','Brukthandelen')}${kn('bok','Dalboka')}</div>`+
+ return `<h2>Dalen</h2><p>Bli venn med folk. Hvert hjerte gir 1 % mer inntekt${n?`, nå ${n} %`:''}.</p><p class="dalrad"><span class="saldo">${U.num(d.knapp)} knapper</span>${kn('fam',d.fam.length?'Endre familien':'Lag familien')}</p><button class="pay wide" data-a="dal" data-id="kart">Gå ut i dalen</button><button class="pay wide" data-a="dal" data-id="gaa16">Tunet ditt${harBrev(d,Date.now())?' (nytt brev)':''}</button><button class="pay wide" data-a="dal" data-id="dyp">Dypet: grav selv</button><div class="two" style="margin-bottom:12px">${kn('butikk','Brukthandelen')}${kn('bok','Dalboka')}</div>`+
  d.opp.map((q,i)=>{const o=OPPDRAG[q.i],k=teller(d,q),f=k>=o[2];return `<div class="opp"><div>${esc(folkNavn(d,o[0]))}: ${o[3](o[2])}<div class="bar"><i style="width:${k/o[2]*100}%"></i></div></div>${f?kn('lever'+i,'Hent lønn'):`<span>${k} av ${o[2]}</span>`}</div>`}).join('')+
  DALFOLK.map((f,i)=>f.butikk?'':`<div class="kort"><canvas data-f="${i}"></canvas><div><h3>${f.hva}</h3><p>${i==1?(v.feil>=0?`<b>${DELER[v.feil]} røyk!</b> Slå på det til det virker.`:v.p>=1?'Uka er over. Alle holder pusten.':`Uke ${v.uke}. ${VERKTALE[v.uke%VERKTALE.length]}`):i==7&&d.kanal.sist?`<b>${d.kanal.sist.slice(0,3).map((n,j)=>VIDEO[j][n]).join(' ')}</b><br>${U.num(d.kanal.sett)} visninger. ${KOMM[d.kanal.sist[3]]}`:i===10?`Erklært ferdig ${U.num(d.pumpe)} ganger. Går fortsatt.`:f.say}</p><span class="hj">${esc(folkNavn(d,i))}, ${hjerter(d.venn[i])} av 10 hjerter${i==7?`, ${U.num(d.kanal.abo)} abonnenter`:''}</span>${i==1?'<div class="bar"><i id="verkP"></i></div>':''}</div>${
   i==1?(v.feil>=0?kn('fiks',`Slå (${6-v.fikset})`):v.p>=1?kn('vei','Vei gullet'):'<span class="done">I gang</span>'):kn('gaa'+i,['Stell','','Etterforsk','Bli med','Innred','Hopp','Dans','Film stunt','Gå tur','På lufta','Spark','','Fisk','Ta vakt','Gå inn','Se kart'][i])}</div>`).join('')}
 const tegnFane=()=>document.querySelectorAll('[data-f]').forEach(c=>ansikt(c,+c.dataset.f));
 function oppdater(){const e=$('#verkP');if(e)e.style.width=D().verk.p*100+'%';}
 const varsel=()=>{const d=D(),n=Date.now();return d.verk.feil>=0||d.verk.p>=1||d.opp.some(q=>teller(d,q)>=OPPDRAG[q.i][2])||d.hage.some(h=>h&&moden(h,n)>=1)};
-function klikk(id){const d=D();
+function klikk(id){const d=D();if(id==='dyp'){dypet.aapne();return}
  if(id.startsWith('lever')){const w=lever(d,+id.slice(5));if(w!=null){U.sfx('hire');U.toast(`${folkNavn(d,w)} er ${w===8?'fornøyde':'fornøyd'}. +${lonn(180)} og 3 knapper`)}}
  if(id==='butikk')butikk();if(id==='bok')dyrebok();if(id==='fam')familie(0);if(id==='kart')aapneKart();
  if(id==='fiks'){U.sfx('hit');if(fiks(d)){U.sfx('hire');U.toast('Det går igjen! Ingen vet hvorfor.')}}
@@ -292,5 +292,6 @@ const eventyr=lagFest({U,$,D,spill,lukk,apne});
 const hjem=lagHjem({U,$,D,ctx,apne,lokke,lonn,settStopp:f=>stopp=f});
 const musikk=lagMusikk(U);
 const nytt=()=>{if(st.open)aapneKart()};
-const kart=lagKart({S:()=>U.S,lonn,valg:U.valg,musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
+const dypet=lagDypet({U,$,D,ctx,apne,lokke,esc,settStopp:f=>stopp=f});
+const kart=lagKart({dypet,S:()=>U.S,lonn,valg:U.valg,musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
 return {bakgrunn,nytt,varm:()=>kart.varm(),lenke:t=>hjem.lenke(t),iKart:()=>iKart&&st.open,kart:aapneKart,fane,tegnFane,oppdater,varsel,klikk,funn}}

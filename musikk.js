@@ -12,6 +12,7 @@ const STILER={
  flukt:{s:.13,g:147,sk:MOLL,ch:[am,am,fD,eD],m:'0.0.2.3.4.3.2.0.0.0.2.3.7.6.4...5.5.4.3.5.7.5...4.4.6.4.8.6.4.1.',bas:'00.00.00',ark:'',tr:'k.hsk.hs',lead:'sawtooth',v:.04,v2:.03},
  lop:{s:.155,g:196,sk:DUR,ch:[C_,G_,Am,F_],m:'7.4.2.4.7.9.7...8.6.4.6.8...6...9.7.5.7.9.b.9...7.5.3.5.7...8...',bas:'0.0.1.1.',ark:'.2.2.2.2',tr:'k.h.s.hh',lead:'square',v:.04,v2:.025},
  stunt:{s:.14,g:165,sk:MOLL,ch:[am,gD,fD,eD],m:'7776543.6665432.5554321.4...4.6.7.7.9.7.6.6.8.6.5.5.7.5.4.6.8.b.',bas:'0.00.0.0',ark:'',tr:'k.shk.sh',lead:'sawtooth',v:.04,v2:.03},
+ dypet:{s:.21,g:147,sk:MOLL,ch:[am,fD,am,eD,am,dm,fD,eD],m:'0...4...7...6.4.2...5.......4.2.0...4...9...7.6.4...2...1.......',bas:'0..0.2..',ark:'.1.2..1.',tr:'k..hk.h.',lead:'triangle',v:.09,v2:.04},
  kafe:{s:.19,g:175,sk:DUR,ch:[C_,Am,Dm,G_,C_,C_,F_,G_],m:'4.24.7.42.45.7..3.5.35.79.8.64..4.24.7.49.7.42..5.35.7.98.6.4...',bas:'0.2.1.2.',ark:'.1.2.1.2',tr:'k.hhs.h.',lead:'triangle',v:.1,v2:.04},
  pumpe:{s:.24,g:131,sk:MOLL,ch:[am,am,dm,eD],m:'0.......2...3...4.......3...1...',bas:'0..0....',ark:'....1.2.',tr:'k..k....',lead:'triangle',v:.09,v2:.04},
  sak:{s:.31,g:147,sk:MOLL,ch:[am,dm,am,eD],m:'4..3.2..0.......5..4.3..2.......4..6.7..4...2...1.......4.......',bas:'0.1.2.1.',ark:'...1...2',tr:'h..hh..h',lead:'triangle',v:.085,v2:.03},
@@ -25,7 +26,7 @@ const STILER={
  fest:{s:.15,g:196,sk:DUR,ch:[C_,F_,G_,C_,Am,F_,G_,C_],m:'4.7.9.7.4.7.....5.7.9.b.9.7.....8.6.4.6.8.9.8...7.4.2.4.7.......9.9.b.9.7.5.....7.7.9.7.5.3.....6.8.b.8.6.4.6.8.7.7.7...7.......',bas:'0.2.1.2.',ark:'.1.2.1.2',tr:'k.shk.sh',lead:'square',v:.04,v2:.035},
 };
 // Tittelen på skjermen avgjør stilen
-const STILTITTEL=[[/Tjernet/,'fiske'],[/Kveldsjobb/,'flukt'],[/Hinder/,'lop'],[/WhatMofo|stunt/i,'stunt'],[/Kafé/,'kafe'],[/pumpa/i,'pumpe'],[/Kapittel|innringer/,'scene'],[/Skrapfesten/,'fest'],[/Hagen/,'hage'],[/Radio/,'radio'],[/Hytta|Familien|familien|Tunet/,'hjem'],[/Museet/,'museum'],[/Hundeturen/,'tur'],[/Kremmer|brukthandel|Skattekart/i,'kremmer'],[/Sak|Arkiv|Dunkel/i,'sak']];
+const STILTITTEL=[[/Tjernet/,'fiske'],[/Kveldsjobb/,'flukt'],[/Dypet/,'dypet'],[/Hinder/,'lop'],[/WhatMofo|stunt/i,'stunt'],[/Kafé/,'kafe'],[/pumpa/i,'pumpe'],[/Kapittel|innringer/,'scene'],[/Skrapfesten/,'fest'],[/Hagen/,'hage'],[/Radio/,'radio'],[/Hytta|Familien|familien|Tunet/,'hjem'],[/Museet/,'museum'],[/Hundeturen/,'tur'],[/Kremmer|brukthandel|Skattekart/i,'kremmer'],[/Sak|Arkiv|Dunkel/i,'sak']];
 const stilFor=t=>STILTITTEL.find(q=>q[0].test(t))?.[1]||'hjem';
 const stegTall=q=>q==='.'||q==null?-1:q>='a'?q.charCodeAt(0)-87:+q;
 function lagMusikk(U){let neste=0,n=0,sist='',rest=0;
