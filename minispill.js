@@ -8,9 +8,9 @@ const BAK=['#a8d29a','#8ecdc6','#9d8fd0','#f59c86','#e58aa0','#7fd0d4','#c79bd0'
 function ansikt(cv,i,t=1){const c=ctx(cv,64,64);R(c,0,0,64,64,BAK[i%7]);if(DALFOLK[i].look.mule){mule(c,-14,92,1.45,t*2,false);return}if(DALFOLK[i].look.hund!=null){hund(c,2,15,29,.62,t,false);hund(c,1,45,33,.62,t+2,false);hund(c,0,28,59,.95,t+4,false,{glad:1});return}guy(c,31,104,1.55,{...DALFOLK[i].look,look:[.4,0],blink:blinker(t,i)})}
 let fraKart=false,iKart=false;
 // Lukk går ut av huset og tilbake til kartet når du kom derfra, ellers til gruva.
-function lukk(ned){if(fraKart&&!iKart&&!ned){D().v++;U.save();U.tegn();aapneKart()}else st.close()}
+function lukk(ned){if(!ned&&hav.tilbake())return;if(fraKart&&!iKart&&!ned){D().v++;U.save();U.tegn();aapneKart()}else st.close()}
 function aapneKart(){fraKart=true;stopp=kart()}
-function apne(tittel,html,full,k){stopp&&stopp();stopp=null;U.stille();iKart=!!k;st.classList.toggle('kart',iKart);$('#stP').textContent='';visP();$('#stX').textContent=iKart?'Til gruva':'Lukk';if(fraKart)html=html.replace('Tilbake til gruva','Tilbake til dalen');$('#stTitle').textContent=tittel;body.className=full?'full':'';body.innerHTML=html;if(!st.open)st.showModal();visK();st.scrollTop=0}
+function apne(tittel,html,full,k){stopp&&stopp();stopp=null;U.stille();iKart=k===true;st.classList.toggle('kart',!!k);$('#stP').textContent='';visP();$('#stX').textContent=iKart?'Til gruva':'Lukk';if(fraKart)html=html.replace('Tilbake til gruva','Tilbake til dalen');$('#stTitle').textContent=tittel;body.className=full?'full':'';body.innerHTML=html;if(!st.open)st.showModal();visK();st.scrollTop=0}
 const spillMus=o=>{if(D().mus)musikk({vinter:arstid(Date.now())==='vinter',...o})},bakgrunn=()=>{const g=$('#gc');if(!iKart&&!$('#start')&&!g?.dans)spillMus({stil:stilFor($('#stTitle').textContent),puls:g?.puls||0})};
 const visP=()=>{const e=$('#stP'),t=iKart&&st.open?U.kr(U.S.cash)+(innerWidth>700?' og '+U.kr(rate(U.S)*boost(U.S))+' i sekundet':''):'';if(e.textContent!==t)e.textContent=t};
 let sistK=null;const teller2=$('#stK');teller2.onclick=()=>U.toast('Knapper får du av minispill, fisk, skatter, sideoppdrag, dyr og ekspedisjoner.');
@@ -293,5 +293,6 @@ const hjem=lagHjem({U,$,D,ctx,apne,lokke,lonn,settStopp:f=>stopp=f});
 const musikk=lagMusikk(U);
 const nytt=()=>{if(st.open)aapneKart()};
 const dypet=lagDypet({U,$,D,ctx,apne,lokke,esc,settStopp:f=>stopp=f});
-const kart=lagKart({dypet,S:()=>U.S,lonn,valg:U.valg,musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
+const hav=lagHav({U,$,D,ctx,apne,lokke,lonn,esc,settStopp:f=>stopp=f});
+const kart=lagKart({dypet,hav,S:()=>U.S,lonn,valg:U.valg,musikk:spillMus,hentVis:()=>{const k=visFrem;visFrem=null;return k},butikk,dyrebok,saga:()=>eventyr.videre(),hjem,U:{...U,num:U.num,kr:U.kr,sfx:U.sfx,toast:U.toast,save:U.save,liste:()=>{st.close();U.liste()}},$,D,ctx,apne,lokke,klikk,plante,ting:(c,k,t)=>TEGNTING[k](c,t),lukk,familie});
 return {bakgrunn,nytt,varm:()=>kart.varm(),lenke:t=>hjem.lenke(t),iKart:()=>iKart&&st.open,kart:aapneKart,fane,tegnFane,oppdater,varsel,klikk,funn}}

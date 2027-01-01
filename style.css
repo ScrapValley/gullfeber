@@ -170,3 +170,10 @@ details{background:#f8f1e4;border-radius:12px;padding:0 12px;margin-top:8px}summ
 .dyu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid #eadfe6}.dyu span{display:block;font-size:14px;line-height:1.3}.dyu i{display:block;height:6px;border-radius:3px;margin-top:6px;background:linear-gradient(90deg,#7a3b8f var(--n),#eadfe6 var(--n))}.dyu button{min-width:88px}
 .dyfunn{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}.dyfunn button,.dyfunn>span{aspect-ratio:1;border-radius:10px;background:#f4ecf1;display:grid;place-items:center;padding:0;color:#b8a5b2;font-weight:700}.dyfunn canvas,.dynye canvas{width:44px;height:44px;display:block}
 .dyres{background:#fff3cf;border-radius:14px;padding:12px 14px;margin-bottom:12px}.dyres h3{margin:0 0 4px}.dyres p{margin:0}.dynye>div{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:14px;line-height:1.35}.dynye canvas{flex:0 0 44px}.dysmaa{margin-top:14px;font-size:14px}
+
+.hfarger{display:flex;flex-wrap:wrap;gap:8px}.hfarger button{width:44px;height:44px;border-radius:50%;border:3px solid #cbb8c4}.hfarger button[aria-pressed=true]{border-color:#ffcb2e;box-shadow:0 0 0 3px var(--ink)}
+.hbaat{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #eadfe6}.hbaat canvas{width:120px;height:80px;border-radius:10px}.hbaat span{display:block;font-size:14px;line-height:1.35;margin:2px 0 6px}
+#hM{width:100%;aspect-ratio:1.3;border-radius:14px;display:block;margin-bottom:10px}.hliste p{margin:0 0 8px;font-size:15px;line-height:1.4}.hliste .ukjent{color:#6b5568}
+.hboker{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.hboker button{min-height:96px;border-radius:4px 12px 12px 4px;color:#fff;font-weight:700;font-size:16px;padding:10px;border-left:8px solid #0003}.hysj{font-size:14px}
+#stage.kart .ktopp #hB,#stage.kart .ktopp #hV{max-width:none}
+.kkort.samt .valg button:only-child{grid-column:1/-1;background:#ffcb2e}

@@ -18,7 +18,7 @@ const nextMark=n=>MARKS.find(m=>m>n)||(Math.floor(n/100)+1)*100;
 const marksHit=n=>n<400?MARKS.filter(m=>m<=n).length:6+Math.floor((n-400)/100);
 // De seks første merkene dobler farten, resten dobler inntekten.
 const cycle=(s,i)=>LAYERS[i].t/2**Math.min(6,marksHit(s.n[i]));
-function always(s){let m=1+.03*s.teeth;m*=1+.01*Object.keys(s.feats).length;m*=1+.01*vennebonus(s.dal);m*=dypBonus(s.dal);
+function always(s){let m=1+.03*s.teeth;m*=1+.01*Object.keys(s.feats).length;m*=1+.01*vennebonus(s.dal);m*=dypBonus(s.dal)*havBonus(s.dal);
   if(s.perks.krone)m*=1.5;if(s.perks.gebiss)m*=5;if(s.perks.smil)m*=10;if(s.perks.gane)m*=50;if(s.perks.kjeve)m*=1000;
   for(const k in s.up)if(k[0]==='g')m*=2;return m}
 const boost=s=>(s.hot>0?3:1)*(s.buff?s.buff.m:1);
