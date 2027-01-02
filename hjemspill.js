@@ -30,7 +30,8 @@ const B={gjerde:c=>{for(const x of [-18,-6,6,18])P(c,`M${x-4} 0v-24l4-5 4 5v24z`
 B.balplass=(c,t)=>PARK.tegnBygg(c,'baal',t);B.bikube=(c,t)=>at(c,0,0,.8,0,()=>PARK.tegnBygg(c,'bie',t));B.andedam=(c,t)=>at(c,0,-8,.46,0,()=>PARK.tegnBygg(c,'dam',t));
 return{vare,rett,mobel:(c,k,t,g)=>B[k](c,t,g),har:k=>!!B[k]}})();
 
-function lagHjem({U,$,D,ctx,apne,lokke,settStopp,lonn}){
+const VERT3=['Velkommen! Ikke se på det rotet. Det er kunst.','Kaffen er snart ferdig. Den har vært det siden i går.','Alt er laget for hånd. Ikke si hvilken.','Bli så lenge du vil. Nissen gjør det.'];
+function lagHjem({tre,U,$,D,ctx,apne,lokke,settStopp,lonn}){
 const {P,R,O,L,T,at,star,guy,mule,mix,blinker,kle,hund,katt2}=FX.tegn,I='#2a1226',sin=Math.sin,cos=Math.cos,ri=n=>Math.floor(Math.random()*n),body=$('#stBody');
 const esc=x=>String(x).replace(/[&<>"']/g,q=>`&#${q.charCodeAt(0)};`);
 const FANER=[['tun','Tunet'],['mat','Gryta'],['snekker','Snekre'],['post','Post']];
@@ -52,9 +53,10 @@ function lenke(t){const m=/(tun|takk)=([\w.-]+)/.exec(t);if(!m){U.sfx('bad');U.t
 // Et postkort av tunet, uten navn på.
 function postkort(cv,d){const w=1080,k=document.createElement('canvas'),h=Math.round(1000*cv.height/cv.width);k.width=w;k.height=h+230;const c=k.getContext('2d');R(c,0,0,w,k.height,'#fff5dc');c.imageSmoothingQuality='high';c.drawImage(cv,40,40,1000,h);T(c,'Hilsen fra Skrapdalen',w/2,h+128,58,I,'Ultra');c.font='600 34px Barlow,sans-serif';T(c,`${KOSTRINN[d.tunN][1]}. ${kos(d)} kos, målt for hånd.`,w/2,h+186,34,I);
  k.toBlob(async b=>{if(!b)return;const f=new File([b],'postkort-fra-skrapdalen.png',{type:'image/png'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3);U.toast('Postkortet er lagret.')},'image/png')}
-const VERT=['Velkommen! Ikke se på det rotet. Det er kunst.','Kaffen er snart ferdig. Den har vært det siden i går.','Alt er laget for hånd. Ikke si hvilken.','Bli så lenge du vil. Nissen gjør det.'];
-function tun(gjest){const eget=D(),d=gjest||eget,now=Date.now(),as=arstid(now),n=kosNiv(d),k=kos(d),neste=KOSTRINN[d.tunN+1];
- if(gjest){apne('På besøk',`<div class="kosrad"><b>${KOSTRINN[d.tunN][1]}</b><span>${kos(d)} kos</span></div><canvas id="tC" tabindex="0" aria-label="Tunet du besøker"></canvas><p class="tunhjelp">Gå rundt, hils på verten og prøv tingene.</p><div class="two"><button id="tB" class="pay">Send en takk</button><button id="tP">Ta bilde</button></div><div id="tS" class="hilsen" hidden>${HILSNER.map((q,i)=>`<button data-h="${i}">${q}</button>`).join('')}</div>`);const n=paaBesok(eget,now);if(n){U.toast(`Takk for besøket! +${n} knapper.`);U.save()}}
+const inviter=d=>{if(!d.tun.length){U.sfx('bad');U.toast('Sett ut noe på tunet først, så gjestene har noe å se på.');return}U.sfx('hire');del('Kom på besøk på tunet mitt i Skrapdalen!','tun='+tunKode(d))},takk=i=>{U.sfx('papir');del('Takk for besøket! Det ligger en liten gave her:','takk='+takkKode(velg(IGJENGAVE,Math.random),i,Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)))};
+const VERT=VERT3;
+function tun(gjest){if(gjest&&!gjest.hilst){gjest.hilst=1;const n=paaBesok(D(),Date.now());if(n){U.toast(`Takk for besøket! +${n} knapper.`);U.save()}}if(tre(gjest))return;const eget=D(),d=gjest||eget,now=Date.now(),as=arstid(now),n=kosNiv(d),k=kos(d),neste=KOSTRINN[d.tunN+1];
+ if(gjest){apne('På besøk',`<div class="kosrad"><b>${KOSTRINN[d.tunN][1]}</b><span>${kos(d)} kos</span></div><canvas id="tC" tabindex="0" aria-label="Tunet du besøker"></canvas><p class="tunhjelp">Gå rundt, hils på verten og prøv tingene.</p><div class="two"><button id="tB" class="pay">Send en takk</button><button id="tP">Ta bilde</button></div><div id="tS" class="hilsen" hidden>${HILSNER.map((q,i)=>`<button data-h="${i}">${q}</button>`).join('')}</div>`)}
  else ramme('tun',`<div class="kosrad"><b>${KOSTRINN[d.tunN][1]}</b><span id="kosT"></span></div><div class="bar"><i id="kosB"></i></div><canvas id="tC" tabindex="0" aria-label="Tunet ditt"></canvas><p id="tH" class="tunhjelp"></p><div class="hylle" id="tL"></div><div class="two"><button id="tI" class="pay">Inviter på besøk</button><button id="tP">Ta bilde</button></div><div class="lenke"><input id="tV" aria-label="Lenke til et tun" placeholder="Lim inn en lenke du har fått" autocomplete="off"><button id="tG">Dra dit</button></div>`);
  const cv=$('#tC'),H=Y0+TUNRAD[d.tunN]*RY+22;cv.style.aspectRatio=`400/${H}`;cv.style.width=`min(100%,${(62*400/H).toFixed(1)}dvh)`;let valgt=null,t=0,glad=null,gladT=0,fly=[],bobler=null;const tidlig=d.tunN;
  const bed=gjest?[{t:'meg',n:'',look:meg(eget),s:helt(eget)<0?1:famStr(eget.fam[helt(eget)])},{t:'gjest',vert:1,n:'Verten',look:meg(d),s:d.fam[0]?famStr(d.fam[0]):1},...[0,1].map(i=>({t:'hund',i,n:eget.dyr[i]}))]:[...d.fam.map((q,i)=>({t:'fam',i,n:q.n,look:famLook(q),s:famStr(q)})).filter(q=>q.i!==helt(d)),{t:'meg',n:'',look:meg(d),s:helt(d)<0?1:famStr(d.fam[helt(d)])},...[0,1,2].map(i=>({t:'hund',i,n:d.dyr[i]})),...[0,1].map(i=>({t:'katt',i,n:d.dyr[3+i]}))];
@@ -93,8 +95,8 @@ function tun(gjest){const eget=D(),d=gjest||eget,now=Date.now(),as=arstid(now),n
   if(bobler){bobler.t-=dt;const s=bobler.s.split(' '),l=[''];for(const w of s)if((l[l.length-1]+w).length>28)l.push(w+' ');else l[l.length-1]+=w+' ';c.font='600 12.5px Barlow,sans-serif';const w=Math.max(...l.map(q=>c.measureText(q.trim()).width))+18,h=l.length*15+10,x=Math.max(w/2+4,Math.min(396-w/2,bobler.q.x)),y=Math.max(h+4,bobler.q.y-68);R(c,x-w/2,y-h,w,h,'#fff',9);l.forEach((q,i)=>T(c,q.trim(),x,y-h+16+i*15,12.5,I));if(bobler.t<0)bobler=null}
  };settStopp(lokke(bilde));
  $('#tP').onclick=()=>{const b=bobler;bobler=null;skjul=true;bilde(0);postkort(cv,d);skjul=false;bobler=b;U.sfx('hire')};
- if(gjest){$('#tB').onclick=()=>{const e=$('#tS');e.hidden=!e.hidden;if(!e.hidden)e.scrollIntoView({block:'nearest',behavior:'smooth'})};$('#tS').onclick=e=>{const b=e.target.closest('[data-h]');if(b){U.sfx('papir');del('Takk for besøket! Det ligger en liten gave her:','takk='+takkKode(velg(IGJENGAVE,Math.random),+b.dataset.h,Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)))}}}
- else{$('#tI').onclick=()=>{if(!d.tun.length){U.sfx('bad');U.toast('Sett ut noe på tunet først, så gjestene har noe å se på.');return}U.sfx('hire');del('Kom på besøk på tunet mitt i Skrapdalen!','tun='+tunKode(d))};$('#tG').onclick=()=>lenke($('#tV').value)}}
+ if(gjest){$('#tB').onclick=()=>{const e=$('#tS');e.hidden=!e.hidden;if(!e.hidden)e.scrollIntoView({block:'nearest',behavior:'smooth'})};$('#tS').onclick=e=>{const b=e.target.closest('[data-h]');if(b)takk(+b.dataset.h)}}
+ else{$('#tI').onclick=()=>inviter(d);$('#tG').onclick=()=>lenke($('#tV').value)}}
 
 // --- Gryta: legg i opptil tre ting og se hva som skjer ---
 function gryta(){const d=D();let i=[],t=0,koker=0,ut=null;
@@ -130,4 +132,4 @@ function post(){const d=D(),now=Date.now(),b=aapneBrev(d,now),h=hoytid(now),o=da
 // --- Kremmeren på torget ---
 function kremmer(){const d=D(),l=kremmerVarer(Date.now());apne('Kremmer-Kåre',`<p>«Alt er ekte. Ekte hva, sier jeg ikke.»</p><p>Nye varer hver dag. Tingene havner på hylla på tunet ditt.</p>${l.map(k=>{const q=tunTing(k);return`<div class="kort"><canvas data-m2="${k}"></canvas><div><h3>${q.n}</h3><p>${q.sier} ${q.kos} kos${d.lager[k]||d.tun.some(t=>t.k===k)?'. Du har en':''}</p></div><button class="pay${d.knapp<q.knapp?' no':''}" data-kr="${k}">${q.knapp} knapper</button></div>`}).join('')}`);mobler();
  body.querySelectorAll('[data-kr]').forEach(b=>b.onclick=()=>{if(kjopKremmer(d,b.dataset.kr,Date.now())){U.sfx('fever');U.toast(`${tunTing(b.dataset.kr).n} er din!`);U.save();kremmer()}else{U.sfx('bad');U.toast('Du har ikke nok knapper ennå.')}})}
-return{aapne,kremmer,lenke}}
+return{aapne,kremmer,lenke,tegnet:g=>tun(g),inviter,takk,postkort,sjekk,mobler}}

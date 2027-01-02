@@ -10,7 +10,7 @@ let fraKart=false,iKart=false,rommet=null,iRom=false;
 // Lukk går ut av huset og tilbake til kartet når du kom derfra, ellers til gruva.
 // Fra et minispill går du tilbake til rommet du startet i, og derfra ut i dalen.
 function lukk(ned){if(!ned&&rommet!=null){const r=rommet;U.save();if(!iRom&&gaaInn(r))return;rommet=null}if(!ned&&hav.tilbake())return;if(fraKart&&!iKart&&!ned){D().v++;U.save();U.tegn();aapneKart()}else st.close()}
-const gaaInn=i=>{if(!rom.har(i))return false;rommet=i;const ok=rom.aapne(i);if(ok)$("#kC").inn=gaaInn;return ok};
+const gaaInn=i=>{if(i===16){if(!VERDEN.kan(U.S))return false;rommet=16;return tun3.aapne()}if(!rom.har(i))return false;rommet=i;const ok=rom.aapne(i);if(ok)$("#kC").inn=gaaInn;return ok};
 function aapneKart(){fraKart=true;rommet=null;stopp=kart()}
 function apne(tittel,html,full,k){stopp&&stopp();stopp=null;U.stille();iKart=k===true;iRom=k==='rom';if(k&&!iRom)rommet=null;st.classList.toggle('kart',!!k);$('#stP').textContent='';visP();$('#stX').textContent=iKart?'Til gruva':'Lukk';if(rommet!=null)html=html.replace('Tilbake til gruva','Gå tilbake');else if(fraKart)html=html.replace('Tilbake til gruva','Tilbake til dalen');$('#stTitle').textContent=tittel;body.className=full?'full':'';body.innerHTML=html;if(!st.open)st.showModal();visK();st.scrollTop=0}
 const spillMus=o=>{if(D().mus)musikk({vinter:arstid(Date.now())==='vinter',...o})},bakgrunn=()=>{const g=$('#gc');if(!iKart&&!$('#start')&&!g?.dans)spillMus({stil:stilFor($('#stTitle').textContent),puls:g?.puls||0})};
@@ -36,7 +36,7 @@ function klikk(id){const d=D();if(id==='dyp'){dypet.aapne();return}
  if(id==='butikk')butikk();if(id==='bok')dyrebok();if(id==='fam')familie(0);if(id==='kart')aapneKart();
  if(id==='fiks'){U.sfx('hit');if(fiks(d)){U.sfx('hire');U.toast('Det går igjen! Ingen vet hvorfor.')}}
  if(id==='vei'){const r=vei(d);if(r){U.sfx('fever');U.toast(`Vekta viser ${r.u} unser. ${r.rek?'Ny rekord! ':''}${VEITALE[ri(VEITALE.length)]} +${lonn(60+r.u*2)}`)}}
- if(id.startsWith('gaa'))[hage,,sak,flukt,()=>gaaInn(4)||hytte(),lop,dans,stunt,tur,radio,pumpe,,ost.fiske,ost.kafe,ost.museum,ost.skattebutikk,()=>hjem.aapne()][+id.slice(3)]()}
+ if(id.startsWith('gaa'))[hage,,sak,flukt,()=>gaaInn(4)||hytte(),lop,dans,stunt,tur,radio,pumpe,,ost.fiske,ost.kafe,ost.museum,ost.skattebutikk,()=>gaaInn(16)||hjem.aapne()][+id.slice(3)]()}
 function funn(p){const i=finn(D(),p);if(i>=0)U.toast((D().funn[i]>1?'Enda en: ':'Nytt til samlingen: ')+FUNN[i])}
 
 // --- Hagen og samlingen ---
@@ -290,7 +290,8 @@ function dyrebok(f='saga'){const d=D(),n=Object.keys(d.dyrt).length;fyllOppdrag(
  body.querySelectorAll('[data-n]').forEach(e=>{e.value=d.dyrt[e.dataset.n].n;e.oninput=()=>{d.dyrt[e.dataset.n].n=rensNavn(e.value).trim();U.save()}});let t=0;const l=[...body.querySelectorAll('[data-y]')];stopp=lokke(dt=>{t+=dt;l.forEach(e=>{const k=e.dataset.y,c=ctx(e,64,64);c.clearRect(0,0,64,64);if(d.dyrt[k]){R(c,0,0,64,64,'#a5dc8e');tegnDyr(c,{k,ph:t,i:0,x:32,y:k==='ugle'?52:50,f:false,gaar:false,glad:0,a:[]},t,{elg:.85,raa:1.05,sommer:2.2,hone:1.7,and:1.7,kanin:1.7,pinn:1.8,ugle:1.6}[k]||1.3)}else{R(c,0,0,64,64,'#d9cfd6');T(c,'?',32,44,34,'#8a7585','Ultra')}})})}
 const ost=lagOst({U,$,D,ctx,apne,spill,slutt,lonn,tegnFunn,lukk});
 const eventyr=lagFest({U,$,D,spill,lukk,apne});
-const hjem=lagHjem({U,$,D,ctx,apne,lokke,lonn,settStopp:f=>stopp=f});
+const tun3=lagTun({U,$,D,apne,lokke,lukk,hjem:()=>hjem,settStopp:f=>stopp=f,direkte:g=>{rommet=null;hjem.tegnet(g)}});
+const hjem=lagHjem({tre:g=>{if(!g)return gaaInn(16);rommet=null;return tun3.aapne(g)},U,$,D,ctx,apne,lokke,lonn,settStopp:f=>stopp=f});
 const musikk=lagMusikk(U);
 const nytt=()=>{if(st.open)aapneKart()};
 const dypet=lagDypet({U,$,D,ctx,apne,lokke,esc,settStopp:f=>stopp=f});
