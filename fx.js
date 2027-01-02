@@ -255,7 +255,7 @@ function huler(S,t,dt){for(let i=0;i<10;i++){const q=ruter[i];if(!q)continue;con
 addEventListener('pointermove',e=>{const [x,y]=punkt(cv.width/(sted.s*Math.min(2,devicePixelRatio||1))/2-70,150);pek=[clamp((e.clientX-x)/160,-1,1),clamp((e.clientY-y)/160,-1,1)]},{passive:true});
 let klokke=0;
 return {
- tegn:{P,R,O,L,T,at,gold,star,guy,mule,mix,blinker,kle,hund,katt2},
+ tegn:{P,R,O,L,T,at,gold,star,guy,mule,mix,blinker,kle,hund,katt2,mot:MOT},
  settings:v=>{on=v;if(!v)ps=[]},
  reset:()=>{io.disconnect();ruter=[];document.querySelectorAll('.art canvas').forEach(el=>{const i=+el.dataset.i;ruter[i]={el,c:el.getContext('2d'),vis:true};io.observe(el)})},
  frame:(S,dt)=>{if(on&&!still)klokke+=dt;else klokke=1;if(!on||still){sw=1;rist=0}

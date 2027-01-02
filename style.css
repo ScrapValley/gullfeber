@@ -130,7 +130,7 @@ dialog .two{margin-top:12px}
 .svar{display:grid;gap:8px}.svar button{min-height:48px;border-radius:10px;background:#f4ecf1;color:var(--ink);font-weight:700;padding:10px 14px;text-align:left}
 
 #stage.kart{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow:hidden;display:none}#stage.kart[open]{display:flex;flex-direction:column}#stage.kart .stagehead{position:static;flex:none}
-#stage.kart #stBody{flex:1;min-height:0;position:relative;background:#8ccf73}#stage.kart #stBody canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;outline:none}
+#stage.kart #stBody{flex:1;min-height:0;position:relative;background:#8ccf73}#stage.kart #k3{pointer-events:none}#stage.kart #stBody canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0;outline:none}
 .ktopp{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}.ktopp button{pointer-events:auto;min-height:44px;padding:0 16px;border-radius:22px;background:#fff;box-shadow:0 3px 0 #0003;font-weight:700;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kkort{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(480px,calc(100% - 20px));background:#fff;border-radius:16px;box-shadow:0 5px 0 #0003;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.kkort[hidden]{display:none}#stBody .kkort h3{margin:0;font-size:16px;line-height:1.2}.kkort p{margin:3px 0 0;font-size:14px;line-height:1.3}.kkort .kopp{font-weight:700;color:#7a3b8f}.kkn{display:grid;gap:8px}
 #body .pay.wide{margin-bottom:10px}

@@ -2,7 +2,7 @@
 const MARKS=[25,50,100,200,300,400];
 const TOP=1e300;
 function fresh(){return{v:1,cash:0,run:0,all:0,n:[1,0,0,0,0,0,0,0,0,0],prog:Array(10).fill(0),on:Array(10).fill(false),mgr:Array(10).fill(false),kurs:Array(10).fill(0),
-  up:{},teeth:0,earned:0,perks:{},feats:{},resets:0,taps:0,fevers:0,birds:0,teles:0,heat:0,hot:0,buff:null,sfx:true,music:true,vol:.7,lydv:1,fx:true,mode:'1',t:0,dal:freshDal()}}
+  up:{},teeth:0,earned:0,perks:{},feats:{},resets:0,taps:0,fevers:0,birds:0,teles:0,heat:0,hot:0,buff:null,sfx:true,music:true,vol:.7,lydv:1,fx:true,tre:1,mode:'1',t:0,dal:freshDal()}}
 // Gjør et lagret spill trygt: ukjente eller ødelagte felt får standardverdi.
 function revive(o){const f=fresh();if(!o||typeof o!=='object'||o.v!==1)return null;
   for(const k in f){const d=f[k],x=o[k];
