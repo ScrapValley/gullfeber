@@ -1,5 +1,5 @@
 // Kartet: Dalen sett ovenfra. Figuren går mellom husene, og hvert hus er en liten verden.
-function lagKart({dypet,hav,S,lonn,valg,U,$,D,ctx,apne,lokke,klikk,plante,ting,lukk,familie,hentVis,butikk,dyrebok,musikk,saga,hjem}){
+function lagKart({gaaInn,dypet,hav,S,lonn,valg,U,$,D,ctx,apne,lokke,klikk,plante,ting,lukk,familie,hentVis,butikk,dyrebok,musikk,saga,hjem}){
 const {tegnBygg,byggPlasser,tegnDyr,skjaere,hjerte}=PARK,spillMusikk=musikk;
 const {P,R,O,L,T,at,star,guy,mule,mix,blinker,kle,hund,katt2}=FX.tegn,INKK='#2a1226',sin=Math.sin,cos=Math.cos,rolig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lcg=s=>()=>(s=(s*16807)%2147483647)/2147483647;
@@ -113,7 +113,7 @@ function kart(){
  $('#kS').onclick=()=>{const v=veiviser(S());if(v){if(v.m===-1)gaaTil(...dorTil(-1),-1);else if(tante)hilsPaa(tante)}else{lagrePos();dyrebok('saga')}};
  const tom=()=>{const m=tomVogn(d,Date.now());if(!m){U.toast('Vogna er nesten tom. Den fylles mens du gjør noe hyggelig.');return}U.sfx('vogn');const w=lonn(150*m);for(let i=0;i<16;i++)fly.push({x:GRUVA[0]+50+(Math.random()-.5)*46,y:GRUVA[1]-18-Math.random()*30,t:.8+Math.random()*.7,g:1});U.toast(`Du tømte gullvogna. +${w}`);sig='';U.save()};
  $('#kG').onclick=()=>{const r=d.skatt&&varme(d,me.x,me.y);if(!r||r[3]>=60)return;const p=PKT[d.skatt-1],g=gravSkatt(d);U.sfx('fever');stoev(p[0],p[1],'#a8693f',16);for(let i=0;i<22;i++)fly.push({x:p[0]+(Math.random()-.5)*80,y:p[1]-10-Math.random()*40,t:1+Math.random(),g:1});for(let i=0;i<3;i++)setTimeout(()=>ring(p[0],p[1],'#ffcb2e'),i*150);U.toast(`Du fant skatten! +${g.k} knapper`);if(g.f>=0)U.toast('I kista lå også: '+FUNN[g.f]);U.save()};
- const gaaUt=i=>{if(i<0)lukk(true);else if(i===BUTIKK)butikk();else klikk('gaa'+i)};
+ const gaaUt=i=>{if(i<0)lukk(true);else if(gaaInn(i));else if(i===BUTIKK)butikk();else klikk('gaa'+i)};
  const KAI=[500,1388],BAATP=[566,1456],vedKai=()=>Math.hypot(me.x-KAI[0],me.y-KAI[1])<46,utPaaHavet=()=>{if(ut)return;me.hav=0;d.pos=[500,1372];U.sfx('plask');hav.aapne()};const naer=()=>{let b=null,m=50;for(let i=-1;i<STEDER.length;i++){const [x,y]=dorTil(i),h=Math.hypot(me.x-x,me.y-y);if(h<m){m=h;b=i}}return b};
  const obs=i=>i===BUTIKK?BYGG.some(b=>!d.bygg[b[0]]&&b[2]<=d.knapp):i===14?UTST().some(q=>!d.mus2[q.k]&&q.har(d)):i===1?d.verk.feil>=0||d.verk.p>=1:i===TUN?harBrev(d,Date.now()):i===0?d.hage.some(h=>h&&moden(h,Date.now())>=1):false;
  // Samtale: personen stopper, og du velger hva du sier.
@@ -153,7 +153,7 @@ function kart(){
   if(q.t==='tog'&&!q.med){const b=q.ag[q.ag.length-1];medT=me.gaar&&Math.hypot(b.x-me.x,b.y-me.y)<80?medT+dt:0;if(medT>2){q.med=1;for(const a of q.ag)godt(a);d.knapp+=2;hjerter5(me.x,me.y);U.sfx('hire');U.toast('Du ble med i konga-toget! Alle liker deg litt bedre. +2 knapper');U.save()}}
   if((q.t==='tale'||q.t==='sang')&&!q.med&&q.i>=3&&Math.hypot(q.m[0]-me.x,q.m[1]-me.y)<120){q.med=1;for(const a of q.ag)godt(a);U.toast(q.t==='sang'?'Du sang med. Ganske høyt.':'Du nikket på de riktige stedene.')}};
  const synlige=()=>sim.ag.filter(a=>!a.borte&&!a.inne);
- cv.folk=()=>synlige().map(a=>({id:a.id,x:(P2(a.x,a.y,24)[0]-kx)*z,y:(P2(a.x,a.y,24)[1]-ky)*z,naer:Math.hypot(a.x-me.x,a.y-me.y)}));
+ cv.inn=gaaInn;cv.folk=()=>synlige().map(a=>({id:a.id,x:(P2(a.x,a.y,24)[0]-kx)*z,y:(P2(a.x,a.y,24)[1]-ky)*z,naer:Math.hypot(a.x-me.x,a.y-me.y)}));
  const verden=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z+kx,(e.clientY-r.top)/z+ky]};
  const hilsPaa=f=>{slutt();if(Math.hypot(f.x-me.x,f.y-me.y)<80){me.vei=[];moet(f)}else{f.vent=12;f.gaar=false;moete=f;gaaTil(f.x,f.y)}};
  const gaaTil=(x,y,m=null)=>{me.hav=0;if(m==null&&!paaVei(x,y,15))[x,y]=PKT[naerPkt(x,y)];me.maal=m;me.tre=null;me.vei=finnVei(me.x,me.y,x,y);if(m!=null&&Math.hypot(me.x-x,me.y-y)<14)fram()};
